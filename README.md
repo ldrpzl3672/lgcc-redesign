@@ -45,3 +45,5 @@ Replace images in `/assets`:
 - One-tap highlighted status controls with immediate saves; use forms only for genuine data entry.
 - Keep homepage calendar visible with minimal scrolling; preserve seasonal clubhouse photo framing.
 - Verify mobile Safari and desktop layouts before calling a screen complete; distinguish mockups from tested deployments.
+
+- Use dedicated full-page views for substantial data entry and editing (events, menus, notices, membership forms); reserve dialogs for quick confirmations and simple selections. Avoid automatic keyboard focus and unnecessary autofill.
