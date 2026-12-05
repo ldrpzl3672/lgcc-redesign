@@ -70,3 +70,12 @@ Use the `lgcc-preview` branch, the [Cloudflare preview](https://lgcc-preview.pag
 The golf operations and Pro Shop roster SQL under `supabase/migrations` was applied to LGCC-Member using Supabase migration history. JavaScript syntax checks, cart calculations and rollback-only member/staff database tests passed. Run the browser acceptance check with a linked active member and a separate Pro Shop account. Check sign-in, checkout, one cart with two riders, guest request and decision, LGA visibility and back navigation on iPhone Safari.
 
 Remaining work includes member-managed playing groups and late joins, automatic course-close checkout, scorekeeping, restaurant pickup orders, calendar registration, staff onboarding, the installable member app and push notifications. Member account activity still uses placeholders for outside data.
+
+### Restaurant pickup
+
+- Dining keeps published menu and specials visible. Active linked members can add available, priced menu items while the restaurant status is Open, review a separate order page, and track their orders under My orders. Daily specials remain informational unless added as orderable menu items.
+- Administration → Restaurant → Pickup Orders shows the active queue and completed orders. Restaurant staff can move orders from Placed → Preparing → Ready for pickup → Picked up, or cancel them with an inline confirmation. The active queue checks for updates every 15 seconds while visible and offers manual refresh.
+- Supabase validates availability, current prices, membership and restaurant status, records immutable item and member-number snapshots, and rejects stale updates. An order submission can be retried with the same request ID without creating a duplicate. Staff use the member number to post charges through their existing workflow. No payment processor or POS integration is connected.
+- Rollback-only LGCC database tests verified pricing, retry protection, order privacy, staff transitions and closed-restaurant rejection. Browser acceptance needs a published and available menu item, an active linked member and Restaurant staff. Place an order on iPhone, advance it in Pickup Orders, and confirm Ready for pickup in My orders after refreshing.
+
+Restaurant pickup ordering supersedes the pending item in the previous handoff. Next work includes guest group management, scorekeeping, calendar registration and push notifications.
