@@ -259,3 +259,53 @@
   background: #19382d;
   font-weight: 650;
 }
+
+.member-account .member-activity-link {
+  min-height: 46px;
+  width: 100%;
+  text-align: left;
+  background: #19382d;
+  color: #fffaf0;
+  font-weight: 650;
+}
+
+.lg-member-info .lg-info-tile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 66px;
+  text-align: left;
+}
+.lg-info-tile small,.lg-activity-order small {
+  display: block;
+  margin-top: 3px;
+  color: #576659;
+  font-size: 12px;
+  font-weight: 400;
+}
+.lg-info-arrow { color: #785d27; font-size: 22px; }
+.lg-activity-card h3 { margin: 0 0 6px; }
+.lg-activity-card p { color: #4e5c51; font-size: 14px; }
+.lg-activity-heading,.lg-activity-order summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.lg-activity-heading h3 { margin-bottom: 0; }
+.lg-activity-order {
+  border-top: 1px solid var(--golf-line);
+  margin-top: 8px;
+}
+.lg-activity-order summary {
+  min-height: 48px;
+  padding-block: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+.lg-activity-order summary::-webkit-details-marker { display: none; }
+.lg-activity-order summary > span:last-child { white-space: nowrap; }
+.lg-activity-order summary::after { content: '›'; color: #785d27; }
+.lg-activity-order[open] summary::after { content: '⌄'; }
+.lg-activity-order ul { padding-left: 20px; margin: 3px 0 8px; font-size: 14px; }

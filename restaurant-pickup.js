@@ -29,6 +29,11 @@ function value({ data, error }) {
   return data;
 }
 
+export async function loadMemberPickupOrders(db, personId) {
+  return value(await db.from('restaurant_pickup_orders').select('items,total_cents,status,created_at')
+    .eq('person_id',personId).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(25));
+}
+
 function orderCard(order, staff = false) {
   const card = element('article');
   card.className = staff ? 'board-post' : 'account-panel';
@@ -215,8 +220,7 @@ export function connectMemberDining(db, openPage, closePage, clubDate) {
       async function load() {
         reload.disabled = true;
         try {
-          const rows = value(await db.from('restaurant_pickup_orders').select('items,total_cents,status,created_at')
-            .eq('person_id',person.id).order('created_at',{ascending:false}).limit(25));
+          const rows = await loadMemberPickupOrders(db,person.id);
           list.replaceChildren(...rows.map(row => orderCard(row)));
           if (!rows.length) list.textContent = 'No pickup orders yet.';
           status.textContent = message;

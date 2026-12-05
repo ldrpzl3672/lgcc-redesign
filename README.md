@@ -96,3 +96,7 @@ The entry screen uses LGCC's actual pars, 4–3–4–3–5–5–4–4–4 play
 The LGCC-Member migrations enforce member ownership, score validation and revision checks. Rollback-only database tests verified saving, privacy, submission locking and linked extra holes. JavaScript checks verified pars and completion rules. Signed-in iPhone acceptance still needs a linked member account.
 
 Member golf scorecards use the approved forest-green, cream and gold style, with the course photograph, serif headings and a compact hole selector. The OUT and IN tables scroll horizontally beneath an opaque, fixed player-name column. Choosing a completed card from Golf History shows the member's personal score and relative-to-par total. Draft and review pages still show the whole group. A JavaScript interaction check covered setup, par and stroke buttons, saving while changing holes, review, submission and extra holes.
+
+### Member Activity and Club Information
+
+My Account and Club Information link to a dedicated Member Activity page. Active linked members can expand their latest 25 pickup orders to see item quantities, order totals and current status. The page queries the signed-in person's orders under the existing Supabase policies. The separate Restaurant Purchases and Membership Dues sections indicate that posted transactions will appear once the source records are connected. Club Information also links to the shared calendar and account.
