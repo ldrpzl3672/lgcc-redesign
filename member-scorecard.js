@@ -14,6 +14,7 @@ const make = (tag,text) => {
 function action(text, onClick) {
   const button = make('button',text);
   button.type = 'button';
+  button.className = 'lg-action';
   button.onclick = onClick;
   return button;
 }
@@ -31,17 +32,24 @@ export function createMemberScorecards(db, openPage, closePage) {
       closePage(panel);
       return back();
     });
+    goBack.classList.add('lg-back');
+    const hero = make('div');
+    hero.className = 'lg-golf-hero';
+    hero.append(goBack,make('h2',title));
     const status = make('p');
     status.setAttribute('role','status');
     const content = make('div');
-    panel.append(goBack,make('h2',title),status,content);
+    content.className = 'lg-score-content';
+    panel.append(hero,status,content);
     openPage(panel);
     return {panel,goBack,status,content};
   }
 
   async function history(person, golf) {
     const {content,status} = page('Golf history', '← Golf', golf);
-    content.append(action('New scorecard',() => setup(person,golf)));
+    const create = action('New scorecard',() => setup(person,golf));
+    create.classList.add('lg-primary');
+    content.append(create);
     status.textContent = 'Loading…';
     try {
       const rows = result(await db.from('member_golf_scorecards').select('id,parent_id,holes,played_on,submitted')
@@ -51,15 +59,22 @@ export function createMemberScorecards(db, openPage, closePage) {
       const list = make('div');
       list.className = 'lg-history';
       for (const row of rows) {
-        const title = row.played_on + ' · ' + (row.parent_id ? 'Extra holes' : row.holes + ' holes') + ' · ' + (row.submitted ? 'Submitted' : 'Resume');
-        list.append(action(title, async () => {
+        const date = new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'America/Chicago'}).format(new Date(row.played_on + 'T18:00:00Z'));
+        const line = action('', async () => {
           status.textContent = 'Loading scorecard…';
           try {
             const card = result(await db.from('member_golf_scorecards').select('*').eq('id',row.id).single());
-            if (card.submitted) review(person,golf,card);
+            if (card.submitted) review(person,golf,card,true);
             else play(person,golf,card);
           } catch (error) { status.textContent = error.message; }
-        }));
+        });
+        const label = make('span');
+        label.append(make('strong',date),make('small',row.parent_id ? 'Extra holes' : row.holes + ' holes'));
+        const chip = make('span',row.submitted ? 'View card ›' : 'Resume ›');
+        chip.className = 'lg-history-chip';
+        line.classList.add('lg-history-row');
+        line.append(label,chip);
+        list.append(line);
       }
       content.append(list);
     } catch (error) { status.textContent = error.message; }
@@ -72,7 +87,12 @@ export function createMemberScorecards(db, openPage, closePage) {
     holes.add(new Option('18 holes','18'));
     holes.add(new Option('9 holes','9'));
     layout.append(holes);
-    content.append(layout,make('p',[person.first_name,person.last_name].filter(Boolean).join(' ')));
+    const setupCard = make('section');
+    setupCard.className = 'lg-score-surface';
+    const group = make('p',[person.first_name,person.last_name].filter(Boolean).join(' '));
+    group.className = 'lg-setup-player';
+    setupCard.append(layout,make('h3','Players'),group);
+    content.append(setupCard);
     const names = make('div');
     names.className = 'lg-player-names';
     const inputs = [];
@@ -87,7 +107,7 @@ export function createMemberScorecards(db, openPage, closePage) {
       names.append(label);
       add.disabled = inputs.length >= 4;
     });
-    content.append(names,add);
+    setupCard.append(names,add);
     let id;
     const start = action('Start scorecard', async () => {
       const players = [[person.first_name,person.last_name].filter(Boolean).join(' '), ...inputs.map(input => input.value)]
@@ -101,6 +121,7 @@ export function createMemberScorecards(db, openPage, closePage) {
         start.disabled = goBack.disabled = false;
       }
     });
+    start.classList.add('lg-primary');
     content.append(start);
   }
 
@@ -132,40 +153,70 @@ export function createMemberScorecards(db, openPage, closePage) {
     function render() {
       content.replaceChildren();
       const par = LGCC_PARS[hole-1];
-      const heading = make('h3','Hole ' + hole + ' · Par ' + par);
-      const entry = make('div');
+      const heading = make('div');
+      heading.className = 'lg-hole-heading';
+      const left = action('‹', () => move(hole-1));
+      const right = action('›', () => move(hole+1));
+      left.setAttribute('aria-label','Previous hole');
+      right.setAttribute('aria-label','Next hole');
+      left.disabled = hole === 1;
+      right.disabled = hole === card.holes;
+      const holeLabel = make('div');
+      const parLabel = make('span','Par ' + par);
+      parLabel.className = 'lg-par';
+      holeLabel.append(make('h3','Hole ' + hole),parLabel);
+      heading.append(left,holeLabel,right);
+
+      const entry = make('section');
+      entry.className = 'lg-score-surface lg-entry-surface';
+      const grid = make('div');
+      const refreshGrid = () => {
+        const positions = [...grid.querySelectorAll('.lg-score-scroll')].map(node => node.scrollLeft);
+        grid.replaceChildren(scoreTable(players,card.holes,hole));
+        grid.querySelectorAll('.lg-score-scroll').forEach((node,i) => {
+          if (positions[i] != null) node.scrollLeft = positions[i];
+          else if (hole > i*9 && hole <= (i+1)*9) {
+            const active = node.querySelector('.lg-current-hole');
+            if (active) node.scrollLeft = Math.max(0,active.offsetLeft - node.clientWidth/2);
+          }
+        });
+      };
       for (const player of players) {
         const row = make('div');
         row.className = 'lg-score-entry';
-        const stroke = player.strokes[hole-1];
         const change = value => {
           player.strokes[hole-1] = value;
-          render();
+          refreshRow();
+          refreshGrid();
         };
-        const minus = action('−', () => change(Math.max(1,stroke-1)));
-        const plus = action('+', () => change(Math.min(30,stroke+1)));
-        const score = action(stroke ?? 'Set par', () => change(par));
-        const clear = action('Clear', () => change(null));
+        const minus = action('−', () => change(Math.max(1,player.strokes[hole-1]-1)));
+        const plus = action('+', () => change(Math.min(30,player.strokes[hole-1]+1)));
+        const score = action('', () => change(par));
+        score.classList.add('lg-score-value');
+        const clear = action('×', () => change(null));
+        clear.classList.add('lg-score-clear');
         for (const [control,label] of [[minus,'Subtract stroke'],[plus,'Add stroke'],[score,'Set score to par'],[clear,'Clear score']]) {
           control.setAttribute('aria-label',label + ' for ' + player.name);
         }
-        minus.disabled = stroke == null || stroke === 1;
-        plus.disabled = stroke == null || stroke === 30;
-        clear.disabled = stroke == null;
+        function refreshRow() {
+          const stroke = player.strokes[hole-1];
+          score.textContent = stroke ?? 'Set par';
+          score.classList.toggle('lg-score-entered',stroke != null);
+          minus.disabled = stroke == null || stroke === 1;
+          plus.disabled = stroke == null || stroke === 30;
+          clear.disabled = stroke == null;
+        }
+        refreshRow();
         row.append(make('strong',player.name),minus,score,plus,clear);
         entry.append(row);
       }
-      const nav = make('div');
-      nav.className = 'lg-score-nav';
-      const previous = action('← Previous', () => move(hole-1));
-      const next = action('Next →', () => move(hole+1));
-      previous.disabled = hole === 1;
-      next.disabled = hole === card.holes;
-      nav.append(previous,next,action('Verify round', () => operation(async () => {
+      const verify = action('Verify round', () => operation(async () => {
         await save(hole);
         review(person,golf,card);
-      })));
-      content.append(heading,entry,nav,scoreTable(players,card.holes));
+      }));
+      verify.classList.add('lg-primary');
+      content.append(heading,entry,verify,grid);
+      refreshGrid();
     }
 
     function move(destination) {
@@ -198,10 +249,10 @@ export function createMemberScorecards(db, openPage, closePage) {
     render();
   }
 
-  function review(person,golf,card) {
+  function review(person,golf,card,personal=false) {
     const {content,status,goBack} = page(card.submitted ? 'Completed scorecard' : 'Verify round','← Golf history', () => history(person,golf));
     if (card.parent_id) content.append(make('p','Extra holes'));
-    content.append(scoreTable(card.players,card.holes));
+    content.append(scoreTable(personal ? card.players.slice(0,1) : card.players,card.holes));
     const played = card.players[0].strokes.filter(score => score != null).length;
     content.append(make('p',played + ' of ' + card.holes + ' holes scored'));
     if (card.submitted) {
@@ -214,6 +265,7 @@ export function createMemberScorecards(db, openPage, closePage) {
           continueButton.disabled = goBack.disabled = false;
         }
       });
+      continueButton.classList.add('lg-primary');
       content.append(continueButton);
       return;
     }
@@ -229,7 +281,11 @@ export function createMemberScorecards(db, openPage, closePage) {
     submit.disabled = !canSubmit(card.players);
     if (submit.disabled) content.append(make('p','Enter a score for every player on each hole you played before submitting.'));
     else if (played < card.holes) content.append(make('p','Submitting will finish this card with the holes shown above.'));
-    content.append(edit,submit);
+    const actions = make('div');
+    actions.className = 'lg-review-actions';
+    submit.classList.add('lg-primary');
+    actions.append(edit,submit);
+    content.append(actions);
   }
 
   async function update(card,players,hole,submitted) {
@@ -243,7 +299,7 @@ export function createMemberScorecards(db, openPage, closePage) {
   return {history,setup};
 }
 
-function scoreTable(players,holes) {
+function scoreTable(players,holes,currentHole=null) {
   const group = make('div');
   group.className = 'lg-score-tables';
   for (let offset=0;offset<holes;offset+=9) {
@@ -255,20 +311,31 @@ function scoreTable(players,holes) {
     for (const label of ['Hole',...segment.map((_,i)=>offset+i+1),segmentName]) {
       const column = make('th',label);
       column.scope = 'col';
+      if (label===currentHole) column.className = 'lg-current-hole';
       header.append(column);
     }
     const body = table.createTBody();
-    row(body,'Par',segment,segment.reduce((sum,v)=>sum+v,0));
+    const highlight = currentHole == null ? -1 : currentHole-offset-1;
+    row(body,'Par',segment,segment.reduce((sum,v)=>sum+v,0),null,highlight);
     for (const player of players) {
       const values = player.strokes.slice(offset,offset+9);
-      row(body,player.name,values,total(values),segment);
+      row(body,player.name,values,total(values),segment,highlight);
     }
     const scroll = make('div');
     scroll.className = 'lg-score-scroll';
     scroll.append(table);
     group.append(scroll);
   }
-  for (const player of players) group.append(make('p',player.name + ' · Total ' + total(player.strokes)));
+  const totals = make('div');
+  totals.className = 'lg-totals';
+  for (const player of players) {
+    const line = make('div');
+    const difference = player.strokes.reduce((sum,score,i)=>sum+(score == null ? 0 : score-LGCC_PARS[i]),0);
+    const versusPar = difference === 0 ? 'E' : difference > 0 ? '+' + difference : '−' + Math.abs(difference);
+    line.append(make('strong',player.name),make('span','Total ' + total(player.strokes) + (player.strokes.some(score=>score!=null) ? ' · ' + versusPar : '')));
+    totals.append(line);
+  }
+  group.append(totals);
   return group;
 }
 
@@ -276,13 +343,14 @@ function total(scores) {
   return scores.some(score => score != null) ? scores.reduce((sum,score)=>sum+(score??0),0) : '—';
 }
 
-function row(body,label,values,sum,pars) {
+function row(body,label,values,sum,pars,highlight) {
   const line = body.insertRow();
   const name = make('th',label);
   name.scope = 'row';
   line.append(name);
   for (const [i,value] of values.entries()) {
     const cell = line.insertCell();
+    if (i===highlight) cell.className = 'lg-current-hole';
     const score = make('span',value ?? '—');
     if (pars && value != null) {
       const diff = value-pars[i];

@@ -106,7 +106,8 @@ export function connectMemberGolf(db, openPage, closePage) {
       const finished = rows.filter(row => row.ended_at).length;
       const historyButton = document.createElement('button');
       historyButton.type = 'button';
-      historyButton.textContent = 'Scorecards & Golf History';
+      historyButton.textContent = 'Scorecards & Golf History →';
+      historyButton.className = 'golf-history-link';
       historyButton.onclick = () => scorecards.history(person, () => show('Golf'));
       content.append(historyButton);
       if (finished) {

@@ -1,0 +1,256 @@
+/* Member golf uses the club's cream, forest green, and muted gold palette. */
+.member-account.lg-scorecard {
+  --golf-green: #19382d;
+  --golf-deep: #132c24;
+  --golf-gold: #d8bd82;
+  --golf-cream: #f8f5eb;
+  --golf-line: #dddcd0;
+  margin-inline: 0;
+  padding: 0;
+  color: var(--golf-green);
+  background: var(--golf-cream);
+  border-radius: 14px;
+  overflow: clip;
+}
+
+.lg-golf-hero {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 12px;
+  min-height: 122px;
+  padding: 12px 16px 16px;
+  background: linear-gradient(115deg,#10291ff2,#19382d78),url('./assets/course-whiteflag.jpg') center 58% / cover,#19382d;
+  color: #fffaf0;
+}
+
+.lg-golf-hero h2 {
+  margin: 0;
+  color: inherit;
+  font: 600 clamp(26px,7vw,38px)/1.05 Georgia,serif;
+}
+
+.lg-scorecard .lg-back {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-color: #ffffff58;
+  background: #132c24c9;
+  color: #fffaf0;
+}
+
+.lg-score-content {
+  grid-template-columns: minmax(0,1fr);
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.lg-score-content p { margin: 0; }
+.lg-scorecard [role=status] { margin: 10px 14px 0; }
+.lg-scorecard [role=status]:empty { display: none; }
+
+.lg-scorecard .lg-action {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid #c9d4cc;
+  border-radius: 9px;
+  color: var(--golf-green);
+  background: #fffef8;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.lg-scorecard .lg-action:focus-visible {
+  outline: 2px solid #8a6e37;
+  outline-offset: 2px;
+}
+.lg-scorecard .lg-action:disabled { opacity: .45; cursor: default; }
+
+.lg-scorecard .lg-primary {
+  min-height: 46px;
+  border-color: var(--golf-green);
+  color: #fffaf0;
+  background: var(--golf-green);
+  box-shadow: 0 2px 4px #253a2922;
+}
+.lg-scorecard .lg-back {
+  border-color: #ffffff58;
+  background: #132c24c9;
+  color: #fffaf0;
+}
+
+.lg-hole-heading {
+  display: grid;
+  grid-template-columns: 48px minmax(0,1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  text-align: center;
+  border-radius: 12px;
+  background: var(--golf-deep);
+  color: #fffaf0;
+}
+.lg-hole-heading h3 {
+  margin: 0;
+  color: inherit;
+  font: 600 27px/1.02 Georgia,serif;
+}
+.lg-hole-heading .lg-par {
+  color: var(--golf-gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+.lg-hole-heading .lg-action {
+  padding: 0;
+  font-size: 28px;
+  line-height: 1;
+  background: #254638;
+  color: #fffaf0;
+  border-color: #5c7668;
+}
+
+.lg-score-surface,.lg-score-scroll,.lg-totals {
+  border: 1px solid var(--golf-line);
+  border-radius: 12px;
+  background: #fffef9;
+  box-shadow: 0 2px 5px #302b1410;
+}
+.lg-score-surface { padding: 12px; }
+.lg-entry-surface { padding: 0 9px; }
+.lg-score-surface h3 { font: 600 21px Georgia,serif; margin: 12px 0 6px; }
+.lg-score-surface label { display: grid; gap: 5px; font-weight: 650; }
+.lg-score-surface input,.lg-score-surface select {
+  appearance: auto;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #c9d4cc;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: #fffef8;
+  color: var(--golf-green);
+  font: inherit;
+  font-size: 16px;
+}
+.lg-player-names { display: grid; gap: 8px; }
+.lg-player-names:not(:empty) { margin-block: 10px; }
+.lg-setup-player { padding-bottom: 8px; }
+
+.lg-score-entry {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 44px 58px 44px 44px;
+  align-items: center;
+  gap: 4px;
+  padding-block: 7px;
+}
+.lg-score-entry + .lg-score-entry { border-top: 1px solid var(--golf-line); }
+.lg-score-entry strong { font-size: 14px; overflow-wrap: anywhere; }
+.lg-score-entry .lg-action { padding: 0 2px; font-size: 19px; }
+.lg-score-entry .lg-score-value {
+  font-size: 12px;
+  border-color: #d9caa6;
+  background: #fbf2dc;
+}
+.lg-score-entry .lg-score-entered {
+  font-size: 22px;
+  background: #e5eee5;
+  border-color: #a5b9a9;
+  font-variant-numeric: tabular-nums;
+}
+.lg-score-entry .lg-score-clear {
+  background: transparent;
+  border-color: transparent;
+  color: #5e675b;
+}
+
+.lg-history { display: grid; gap: 7px; }
+.lg-scorecard .lg-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  text-align: left;
+}
+.lg-history-row small { display: block; color: #576659; font-size: 12px; }
+.lg-history-chip { white-space: nowrap; color: #625122; }
+.lg-review-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.lg-score-tables { display: grid; gap: 8px; min-width: 0; }
+.lg-score-scroll {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.lg-scorecard table {
+  width: 100%;
+  min-width: 435px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--golf-green);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lg-scorecard caption {
+  padding: 7px 10px;
+  text-align: left;
+  font-weight: 750;
+  color: #6b5326;
+}
+.lg-scorecard th,.lg-scorecard td {
+  padding: 4px 3px;
+  height: 30px;
+  text-align: center;
+  border-top: 1px solid var(--golf-line);
+}
+.lg-scorecard thead th { background: #e8eee7; }
+.lg-scorecard tr > th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  min-width: 77px;
+  max-width: 104px;
+  background: #fffef9;
+  box-shadow: 1px 0 0 #d8ddce;
+  padding-left: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lg-scorecard thead tr > th:first-child { background: #e8eee7; }
+.lg-scorecard .lg-current-hole { background: #f4ead2; }
+.lg-scorecard td span { display: inline-grid; place-items: center; min-width: 22px; height: 22px; }
+.lg-scorecard .eagle,.lg-scorecard .birdie {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: #176439;
+  background: #ebf4e8;
+}
+.lg-scorecard .eagle,.lg-scorecard .double-bogey { border: 3px double currentColor; }
+.lg-scorecard .bogey,.lg-scorecard .double-bogey {
+  border: 1px solid currentColor;
+  color: #934713;
+  background: #fcf0de;
+}
+.lg-scorecard .double-bogey { border-width: 3px; border-style: double; }
+.lg-totals { padding: 5px 10px; }
+.lg-totals div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 14px; }
+#scroll:has(.lg-scorecard) { overscroll-behavior-y: contain; }
+
+@media (max-width: 359px) {
+  .lg-score-content { padding: 8px; }
+  .lg-entry-surface { padding-inline: 5px; }
+}
+
+.member-account .golf-history-link {
+  display: block;
+  min-height: 46px;
+  margin-top: 10px;
+  color: #fffaf0;
+  border: 1px solid #19382d;
+  background: #19382d;
+  font-weight: 650;
+}
