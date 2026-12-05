@@ -147,3 +147,9 @@ On the website and native app, a checked-in member can start a playing group. Me
 Native account setup now covers creating a login, requesting password recovery, and submitting a membership claim to the existing club-office queue. The Supabase email confirmation and password-reset links open the shared preview website; members return to the app to sign in after completing the email step. Native request handling passed local checks. Delivery and link handoff still need an end-to-end iPhone test.
 
 Staff can open a dedicated registration roster from the event editor, search members and teams, check in registered players, undo a check-in, and cancel an individual or team entry before the event starts. Staff cancellation clears attendance and promotes the next eligible waitlisted entry when a spot opens. Attendance is protected by event staff permissions and removed when its test event is deleted.
+
+### Club office roster import
+
+Administration → Membership → Import roster CSV offers a template and a preview before adding people. The required columns are membership_number, first_name, last_name and membership_role, with optional household_name. Member numbers are treated as text to preserve leading zeros. A file can contain up to 250 people. Imports add households and unlinked people, keep exact existing entries and flag conflicts. Applying a stale preview fails, and a failed import changes no records. The tests used an isolated rollback transaction.
+
+Administration → Restaurant → Menu Management → Import menu CSV offers a template containing name, category, price and optional description. Use an existing category and a decimal price. The preview keeps exact matches and flags duplicate names, unknown categories and conflicting existing prices or descriptions. New items are added unpublished, so staff review and publish them through Menu Management. Both import tests used rollback-only records.
