@@ -79,3 +79,10 @@ Remaining work includes member-managed playing groups and late joins, automatic 
 - Rollback-only LGCC database tests verified pricing, retry protection, order privacy, staff transitions and closed-restaurant rejection. Browser acceptance needs a published and available menu item, an active linked member and Restaurant staff. Place an order on iPhone, advance it in Pickup Orders, and confirm Ready for pickup in My orders after refreshing.
 
 Restaurant pickup ordering supersedes the pending item in the previous handoff. Next work includes guest group management, scorekeeping, calendar registration and push notifications.
+
+### Club calendar registration
+
+- The preview weekly and monthly calendars use the shared Supabase calendar, with clearly marked samples when no real events are loaded. Published events open a dedicated details page. Monthly calendar back navigation preserves the month and selected day.
+- Calendar and departmental event editors configure individual registration, Central-time registration dates, optional capacity, waitlist and member cancellation. Event editors can review their registration rosters. Team and captain registration remain pending.
+- Active linked members register themselves. The database checks eligibility, visibility, event status, dates and capacity, serializes competing registrations per event, and promotes the earliest eligible waitlisted member when a cancellation frees a place. Fees are paid outside the app.
+- Syntax and Central-time conversion checks passed. Rollback-only database tests verified signup, capacity, duplicate retries, future windows, member privacy, roster permissions and waitlist promotion. Preview acceptance needs a published event and active linked member accounts.
