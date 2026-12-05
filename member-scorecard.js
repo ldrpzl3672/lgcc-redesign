@@ -1,9 +1,4 @@
-export const LGCC_PARS = Object.freeze([4,3,4,3,5,5,4,4,4,4,3,4,3,5,5,4,4,4]);
-
-export function canSubmit(players) {
-  const played = players[0].strokes.map(score => score !== null);
-  return played.some(Boolean) && players.every(player => player.strokes.every((score,i) => (score !== null) === played[i]));
-}
+import { LGCC_PARS, canSubmit, prefillScoreHole, relativeToPar } from './native/golf-rules.js';
 
 const make = (tag,text) => {
   const node = document.createElement(tag);
@@ -141,10 +136,7 @@ export function createMemberScorecards(db, openPage, closePage) {
     let card = initialCard;
     let hole = card.current_hole;
     let players = structuredClone(card.players);
-    function prefillHole() {
-      for (const player of players) player.strokes[hole-1] ??= LGCC_PARS[hole-1];
-    }
-    prefillHole();
+    players = prefillScoreHole(players,hole);
     const {panel,content,status,goBack} = page('Golf scorecard','← Golf history', () => history(person,golf));
     const discard = action('Exit without saving', () => history(person,golf));
     discard.hidden = true;
@@ -228,7 +220,7 @@ export function createMemberScorecards(db, openPage, closePage) {
       return operation(async () => {
         await save(destination);
         hole = destination;
-        prefillHole();
+        players = prefillScoreHole(players,hole);
         render();
       });
     }
@@ -336,9 +328,8 @@ function scoreTable(players,holes,currentHole=null) {
   totals.className = 'lg-totals';
   for (const player of players) {
     const line = make('div');
-    const difference = player.strokes.reduce((sum,score,i)=>sum+(score == null ? 0 : score-LGCC_PARS[i]),0);
-    const versusPar = difference === 0 ? 'E' : difference > 0 ? '+' + difference : '−' + Math.abs(difference);
-    line.append(make('strong',player.name),make('span','Total ' + total(player.strokes) + (player.strokes.some(score=>score!=null) ? ' · ' + versusPar : '')));
+    const versusPar = relativeToPar(player.strokes);
+    line.append(make('strong',player.name),make('span','Total ' + total(player.strokes) + (versusPar ? ' · ' + versusPar : '')));
     totals.append(line);
   }
   group.append(totals);

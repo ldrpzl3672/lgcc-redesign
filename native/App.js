@@ -4,6 +4,7 @@ import {
   Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import GolfScreen from './GolfScreen';
 import { club, getClubSnapshot, getMemberProfile } from './club-api';
 import { clubEventDate, facilities, formatFacility } from './club-display';
 
@@ -111,7 +112,7 @@ function MemberApp() {
           <Text style={styles.wordmark}>LGCC</Text>
           <Text style={styles.clubName}>LEBANON GOLF & COUNTRY CLUB</Text>
         </View>
-        {profile && screen !== 'Account' &&
+        {profile && screen !== 'Account' && screen !== 'Golf' &&
           <Pressable accessibilityRole="button" style={styles.headerButton} onPress={() => setScreen('Account')}>
             <Text style={styles.headerButtonText}>My account</Text>
           </Pressable>}
@@ -122,7 +123,8 @@ function MemberApp() {
           <ScrollView
             style={styles.body}
             contentContainerStyle={styles.page}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={green} />}
+            refreshControl={screen!=='Golf'?<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={green} />:undefined}
+            keyboardShouldPersistTaps="handled"
           >
             {!!dataError && <Notice message={dataError} action="Try again" onPress={refresh} />}
             {!profileLoaded ? (
@@ -131,6 +133,8 @@ function MemberApp() {
             ) : !profile ? (
               <Notice title="Membership required" message="An active, linked LGCC membership is required. Contact the club office to verify your membership."
                 action="Sign out" onPress={signOut} />
+            ) : screen === 'Golf' ? (
+              <GolfScreen profile={profile} onBack={showHome} />
             ) : screen === 'Calendar' ? (
               <>
                 <Action label="‹ Home" onPress={showHome} secondary />
@@ -166,6 +170,7 @@ function MemberApp() {
                     );
                   })}
                 </View>
+                <Action label="Golf ›" onPress={() => setScreen('Golf')} />
                 <Action label="Club calendar ›" onPress={() => setScreen('Calendar')} />
                 {data?.events.slice(0,2).map(event => <EventRow key={event.id} event={event} />)}
               </>
