@@ -36,3 +36,12 @@ Replace images in `/assets`:
 - dining-1.jpg
 - og-image.jpg
 - favicon.png
+
+## LGCC interface design standard (approved December 2026)
+- Design mobile-first before implementing; match approved visual concepts in the actual HTML.
+- Dark charcoal administration, light member website, LGCC green accents, consistent outline icons and rounded cards.
+- Compact department headers, obvious back navigation, no redundant banners.
+- Full-width mobile search fields, comfortable touch targets, consistent spacing and clear empty states.
+- One-tap highlighted status controls with immediate saves; use forms only for genuine data entry.
+- Keep homepage calendar visible with minimal scrolling; preserve seasonal clubhouse photo framing.
+- Verify mobile Safari and desktop layouts before calling a screen complete; distinguish mockups from tested deployments.
