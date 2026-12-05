@@ -1,6 +1,8 @@
+import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
 
 export function connectMemberGolf(db, openPage, closePage) {
+  const scorecards = createMemberScorecards(db, openPage, closePage);
   for (const name of ['Golf', 'Guests', 'LGA']) {
     document.querySelector('[data-page="' + name + '"]').onclick = () => show(name);
   }
@@ -30,7 +32,7 @@ export function connectMemberGolf(db, openPage, closePage) {
         content.append(login);
         return;
       }
-      person = result(await db.from('people').select('id,membership_id,active,account_status,account_eligible').eq('user_id', session.user.id).maybeSingle());
+      person = result(await db.from('people').select('id,first_name,last_name,membership_id,active,account_status,account_eligible').eq('user_id', session.user.id).maybeSingle());
       if (!person?.membership_id || !person.active || !person.account_eligible || person.account_status !== 'active') {
         status.textContent = 'An active membership is required. Contact the club office if your account needs to be linked.';
         return;
@@ -96,14 +98,38 @@ export function connectMemberGolf(db, openPage, closePage) {
           const travel = form.elements.travel.value;
           const response = await db.from('golf_checkins').insert({ id, person_id: person.id, cart_type: travel, cart_id: travel === 'walking' ? null : id });
           if (response.error?.code !== '23505') result(response);
-        }, golf);
+        }, async () => {
+          await golf();
+          promptScore();
+        });
       }
       const finished = rows.filter(row => row.ended_at).length;
+      const historyButton = document.createElement('button');
+      historyButton.type = 'button';
+      historyButton.textContent = 'Scorecards & Golf History';
+      historyButton.onclick = () => scorecards.history(person, () => show('Golf'));
+      content.append(historyButton);
       if (finished) {
         const history = document.createElement('p');
         history.textContent = 'Rounds finished today: ' + finished;
         content.append(history);
       }
+    }
+
+    function promptScore() {
+      if (!page.isConnected) return;
+      const prompt = document.createElement('section');
+      prompt.className = 'account-panel';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Keep score?';
+      const start = document.createElement('button');
+      start.textContent = 'Start scorecard';
+      start.onclick = () => scorecards.setup(person, () => show('Golf'));
+      const skip = document.createElement('button');
+      skip.textContent = 'Skip';
+      skip.onclick = () => prompt.remove();
+      prompt.append(heading, start, skip);
+      content.prepend(prompt);
     }
 
     async function lga() {

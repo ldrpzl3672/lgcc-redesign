@@ -86,3 +86,11 @@ Restaurant pickup ordering supersedes the pending item in the previous handoff. 
 - Calendar and departmental event editors configure individual registration, Central-time registration dates, optional capacity, waitlist and member cancellation. Event editors can review their registration rosters. Team and captain registration remain pending.
 - Active linked members register themselves. The database checks eligibility, visibility, event status, dates and capacity, serializes competing registrations per event, and promotes the earliest eligible waitlisted member when a cancellation frees a place. Fees are paid outside the app.
 - Syntax and Central-time conversion checks passed. Rollback-only database tests verified signup, capacity, duplicate retries, future windows, member privacy, roster permissions and waitlist promotion. Preview acceptance needs a published event and active linked member accounts.
+
+### Member golf scorecards
+
+Golf → Scorecards & Golf History opens the member-owned scorecard history. Completing golf sign-in also offers Keep score. A member can set up a 9- or 18-hole card for up to five named players. These are scorecard entries, so they do not create check-ins, guest approvals, or history records for the other players.
+
+The entry screen uses LGCC's actual pars, 4–3–4–3–5–5–4–4–4 played twice. Tap Set par for a player, adjust with plus/minus, and use Previous or Next to save and navigate. The read-only grid shows OUT, IN and total, with circles and squares for scores relative to par. Drafts reopen on the last saved hole. Verify round reviews the card before submission. Early submission requires scores for every player on each played hole. Submitted cards are locked, and Continue playing opens a linked nine-hole card on Hole 1.
+
+The LGCC-Member migrations enforce member ownership, score validation and revision checks. Rollback-only database tests verified saving, privacy, submission locking and linked extra holes. JavaScript checks verified pars and completion rules. Signed-in iPhone acceptance still needs a linked member account.
