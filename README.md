@@ -83,7 +83,7 @@ Restaurant pickup ordering supersedes the pending item in the previous handoff. 
 ### Club calendar registration
 
 - The preview weekly and monthly calendars use the shared Supabase calendar, with clearly marked samples when no real events are loaded. Published events open a dedicated details page. Monthly calendar back navigation preserves the month and selected day.
-- Calendar and departmental event editors configure individual registration, Central-time registration dates, optional capacity, waitlist and member cancellation. Event editors can review their registration rosters. Team and captain registration remain pending.
+- Calendar and departmental event editors configure individual registration, Central-time registration dates, optional capacity, waitlist and member cancellation. Event editors can review their registration rosters. Team and captain registration are available for team events.
 - Active linked members register themselves. The database checks eligibility, visibility, event status, dates and capacity, serializes competing registrations per event, and promotes the earliest eligible waitlisted member when a cancellation frees a place. Fees are paid outside the app.
 - Syntax and Central-time conversion checks passed. Rollback-only database tests verified signup, capacity, duplicate retries, future windows, member privacy, roster permissions and waitlist promotion. Preview acceptance needs a published event and active linked member accounts.
 
@@ -118,7 +118,7 @@ The `native/` directory contains the Expo React Native App Store project. The we
 
 Run `npm ci` from `native/` to install pinned dependencies and `npm run export:ios` to verify the iOS JavaScript bundle. A signed TestFlight build and App Store distribution require an Apple development build and signing. The current bundle ID, `com.lebanongolfcountryclub.member`, is provisional until it is registered in the club's Apple developer account. This change creates no store listing and starts no paid hosting service.
 
-Native guest requests, individual event registration, LGA notices and Member Activity use the shared website data. Team registration and automatic push notifications remain pending.
+Native guest requests, individual event registration, LGA notices and Member Activity use the shared website data. Automatic push notifications remain pending.
 
 The native Golf page now uses the shared golf check-ins and scorecard tables. A linked member can select walking or a cart, sign in, check out, open Golf history, and resume a saved website scorecard on the last saved hole. The app and website import the same course pars, default score logic and completion rules. The native screen supports one-hole entry, review, submission, and starting a linked nine-hole extra card. Live scores still follow the existing scorekeeper ownership rules.
 
@@ -131,3 +131,5 @@ Approved guest groups can be managed by the host on the website and native app. 
 The private member Notifications inbox is shared by the native app and website. It records guest request and group-change decisions, pickup-ready or cancelled orders, and waitlist promotions. Members can mark individual or all messages read. Supabase creates each notification with its source update and limits reads to the recipient. Notifications are in-app only at this stage.
 
 Staff can create a login from Administration, confirm the email, sign in and submit a department access request. System Settings gives super administrators a review queue. Approval creates or reuses the verified staff profile and grants the standard staff role for the requested department through the existing audited permissions function. Board and elevated permissions continue through the existing permissions editor. Rollback-only tests verified email confirmation, duplicate requests, review permissions and department isolation.
+
+Team events use captain registration and a private join code. Members use their own linked accounts to join, and the captain submits the roster after it meets the configured team size. Team capacity counts submitted teams. Finalized teams can be waitlisted and promoted in order on cancellation, with a private message sent to every promoted teammate. Staff can create or edit this format in the event editor and see the team roster there. Events with active entries cannot switch between individual and team registration. Native and website use the same team records.

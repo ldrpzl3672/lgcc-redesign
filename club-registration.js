@@ -1,4 +1,4 @@
-import {cancellationAvailable,changeMemberSignup,memberEvent,memberEventStatus,memberSignup,registrationAvailable} from './native/member-events-data.js';
+import {cancellationAvailable,changeMemberSignup,memberEvent,manageClubTeam,memberEventStatus,memberSignup,registrationWindowOpen} from './native/member-events-data.js';
 
 const clubZone = 'America/Chicago';
 const centralDate = new Intl.DateTimeFormat('en-US', {dateStyle:'medium',timeStyle:'short',timeZone:clubZone});
@@ -65,12 +65,7 @@ export function connectMemberCalendar(db, openPage, closePage) {
         addText(content,'No registration required.');
         return;
       }
-      if (event.team_based) {
-        addText(content,'Contact the club to register a team.');
-        return;
-      }
-
-      const open = registrationAvailable(event);
+      const open = registrationWindowOpen(event);
       if (!session) {
         if (open) {
           addText(content,'Sign in with your member account to register.');
@@ -91,11 +86,16 @@ export function connectMemberCalendar(db, openPage, closePage) {
       }
       const [membership, signup] = await Promise.all([
         db.from('memberships').select('id').eq('id',person.membership_id).eq('active',true).maybeSingle(),
-        memberSignup(db,id,person.id)
+        event.team_based ? null : memberSignup(db,id,person.id)
       ]);
       if (membership.error) throw membership.error;
       if (!membership.data) {
         addText(content,'An active linked membership is required.');
+        return;
+      }
+
+      if (event.team_based) {
+        await renderTeam(event,await manageClubTeam(db,id),open);
         return;
       }
 
@@ -112,6 +112,63 @@ export function connectMemberCalendar(db, openPage, closePage) {
       } else if (open) {
         addButton('Register', () => change(false));
       } else addText(content,'Registration is closed.');
+    }
+
+    async function renderTeam(event,team,open) {
+      const min = event.team_min??2;
+      const max = event.team_max??5;
+      const heading = document.createElement('h3');
+      heading.textContent = 'Team registration';
+      content.append(heading);
+      if (team) {
+        addText(content,team.name+' · '+(registrationLabels[team.status]??'Building team'));
+        addText(content,team.players.join(', '));
+        if(team.code) addText(content,'Join code '+team.code);
+        if(open&&team.captain&&team.status==='pending'){
+          addText(content,'Share the code with members joining your team. Submit when you have '+min+'–'+max+' players.');
+          const submit=addButton('Submit team',()=>changeTeam('submit'));
+          submit.disabled=team.players.length<min||team.players.length>max;
+        }
+        if(team.status==='pending'?Date.parse(event.start_date)>Date.now():team.captain&&cancellationAvailable(event)){
+          const leave=addButton(team.captain?'Cancel team':'Leave team',()=>{
+            leave.hidden=true;
+            const confirm=addButton(team.captain?'Confirm team cancellation':'Confirm leave team',()=>changeTeam('leave'));
+            const keep=addButton('Keep team',()=>{confirm.remove();keep.remove();leave.hidden=false;});
+          });
+        }
+      } else if (open) {
+        addText(content,min+'–'+max+' players per team.');
+        for(const [action,label,field,maxLength] of [['create','Create team','Team name',100],['join','Join team','Join code',10]]){
+          addButton(label,()=>{
+            content.querySelector('[data-team-form]')?.remove();
+            const form=document.createElement('form');
+            form.dataset.teamForm='';
+            form.className='lg-team-form';
+            const input=document.createElement('input');
+            input.setAttribute('aria-label',field);
+            input.placeholder=field;
+            input.required=true;
+            input.maxLength=maxLength;
+            const submit=document.createElement('button');
+            submit.type='submit';
+            submit.textContent=label;
+            form.append(input,submit);
+            form.onsubmit=async event=>{event.preventDefault();await changeTeam(action,input.value.trim());};
+            content.append(form);
+          });
+        }
+      } else addText(content,'Team registration is closed.');
+      addButton('Refresh team',()=>changeTeam('read'));
+    }
+
+    async function changeTeam(action,text=null) {
+      const controls=[...content.querySelectorAll('button:not(:disabled),input:not(:disabled)')];
+      controls.forEach(control=>{control.disabled=true;});
+      try {
+        if(action!=='read') await manageClubTeam(db,id,action,text);
+        await load();
+      } catch(error) {status.textContent=error.message||'Unable to update the team.';}
+      finally {controls.forEach(control=>{control.disabled=false;});}
     }
 
     function addButton(label, action) {

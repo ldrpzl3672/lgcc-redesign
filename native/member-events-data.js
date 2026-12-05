@@ -1,4 +1,4 @@
-const eventFields = 'id,name,department_key,description,start_date,location_note,entry_fee,entry_fee_note,status,registration_required,registration_open_date,registration_close_date,team_based,allow_cancellation';
+const eventFields = 'id,name,department_key,description,start_date,location_note,entry_fee,entry_fee_note,status,registration_required,registration_open_date,registration_close_date,team_based,team_min,team_max,allow_cancellation';
 const centralDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
 
 export const clubDay = () => centralDay.format(new Date());
@@ -9,11 +9,19 @@ function result({data,error}) {
   return data;
 }
 
-export function registrationAvailable(event,now=Date.now()) {
-  return event.registration_required && !event.team_based && ['scheduled','open'].includes(event.status)
+export function registrationWindowOpen(event,now=Date.now()) {
+  return event.registration_required && ['scheduled','open'].includes(event.status)
     && now<Date.parse(event.start_date)
     && (!event.registration_open_date||now>=Date.parse(event.registration_open_date))
     && (!event.registration_close_date||now<Date.parse(event.registration_close_date));
+}
+
+export function registrationAvailable(event,now=Date.now()) {
+  return !event.team_based && registrationWindowOpen(event,now);
+}
+
+export async function manageClubTeam(db,eventId,action='read',text=null) {
+  return result(await db.rpc('club_team_registration',{p_event:eventId,p_action:action,p_value:text}));
 }
 
 export function cancellationAvailable(event,now=Date.now()) {

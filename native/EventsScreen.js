@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
+import TeamRegistration from './TeamRegistration';
 import {club} from './club-api';
 import {clubEventDate} from './club-display';
 import {MemberButton,MemberCard,MemberHeader,memberStyles as s} from './MemberControls';
@@ -60,10 +61,9 @@ export default function EventsScreen({profile,onBack,lga=false,events,refresh}) 
         {event.entry_fee!=null&&<Text style={s.detail}>Entry fee {money.format(event.entry_fee)} · Paid outside the app.</Text>}
         {!!event.entry_fee_note&&<Text style={s.detail}>{event.entry_fee_note}</Text>}
       </MemberCard>
-      <MemberCard title="Registration">
+      {event.team_based&&event.registration_required?<TeamRegistration key={event.id} event={event} />:<MemberCard title="Registration">
         {!!signup&&<Text style={s.heading}>{memberEventStatus[signup]}</Text>}
         {!event.registration_required ? <Text style={s.detail}>No registration required.</Text> :
-          event.team_based ? <Text style={s.detail}>Contact the club to register a team.</Text> :
           ['registered','waitlisted'].includes(signup) ? (
             cancellationAvailable(event) && (confirming ? <View style={s.row}>
               <MemberButton label="Confirm cancellation" onPress={()=>updateRegistration(true)} disabled={busy} />
@@ -72,7 +72,7 @@ export default function EventsScreen({profile,onBack,lga=false,events,refresh}) 
           ) : registrationAvailable(event) ? (
             <MemberButton label="Register" onPress={()=>updateRegistration(false)} disabled={busy} />
           ) : <Text style={s.detail}>Registration is closed.</Text>}
-      </MemberCard>
+      </MemberCard>}
     </> : <>
       <MemberButton label={lga?'Refresh LGA':'Refresh calendar'} onPress={()=>run(refreshList)} disabled={busy} outline />
       {lga && <>
