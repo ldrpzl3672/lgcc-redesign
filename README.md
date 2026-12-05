@@ -62,11 +62,11 @@ Use the `lgcc-preview` branch, the [Cloudflare preview](https://lgcc-preview.pag
 ### Golf operations and member LGA
 
 - Member Golf supports individual sign-in with walking, club cart or personal cart, shows the active round for the club's Central date, and keeps finished rounds in today's history. The database blocks a duplicate active round and rejects member sign-in when the course is closed or delayed.
-- Pro Shop can batch sign in up to five members and attach riders to a driver's cart. The daily view counts each physical club or personal cart once and keeps it counted while any signed-in rider remains. Older records without a cart ID appear separately. Finished rounds are available through the history checkbox.
+- Pro Shop staff can access the golf roster by name and batch sign in up to five members and attach riders to a driver's cart. The daily view counts each physical club or personal cart once and keeps it counted while any signed-in rider remains. Older records without a cart ID appear separately. Finished rounds are available through the history checkbox.
 - Guests supports sending a request for a group of three to five, including its host, and reading the Pro Shop decision and note. Staff review only updates a request if it is still pending. Group membership changes, guest check-in and push notifications are pending.
 - Member LGA reads published notices and upcoming scheduled events from the existing administration tables.
 - Course and weather notification text entry now opens in a full-page editor inside Pro Shop.
 
-The golf operations SQL under `supabase/migrations` was applied to LGCC-Member using Supabase migration history. JavaScript syntax checks, cart calculations and rollback-only member/staff database tests passed. Run the browser acceptance check with a linked active member and a separate Pro Shop account. Check sign-in, checkout, one cart with two riders, guest request and decision, LGA visibility and back navigation on iPhone Safari.
+The golf operations and Pro Shop roster SQL under `supabase/migrations` was applied to LGCC-Member using Supabase migration history. JavaScript syntax checks, cart calculations and rollback-only member/staff database tests passed. Run the browser acceptance check with a linked active member and a separate Pro Shop account. Check sign-in, checkout, one cart with two riders, guest request and decision, LGA visibility and back navigation on iPhone Safari.
 
 Remaining work includes member-managed playing groups and late joins, automatic course-close checkout, scorekeeping, restaurant pickup orders, calendar registration, staff onboarding, the installable member app and push notifications. Member account activity still uses placeholders for outside data.

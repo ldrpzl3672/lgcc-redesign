@@ -33,7 +33,7 @@ async function calendarEditor(dept){const panel=document.createElement('section'
   const history = panel.querySelector('[data-history]');
   const status = panel.querySelector('[role=status]');
   const add = panel.querySelector('[data-add]');
-  const {data: people, error} = await db.from('people').select('id,first_name,last_name,membership_id').eq('active',true).not('membership_id','is',null).order('last_name');
+  const {data: people, error} = await db.rpc('get_pro_shop_roster');
   if (error) {
     status.textContent = error.message;
     add.disabled = true;
@@ -105,7 +105,7 @@ async function calendarEditor(dept){const panel=document.createElement('section'
       results.replaceChildren();
       const term = search.value.trim().toLowerCase();
       if (!term || players.size >= 5) return;
-      for (const person of people.filter(p => names.get(p.id).toLowerCase().includes(term) && !players.has(p.id) && !active.has(p.id)).slice(0,8)) {
+      for (const person of people.filter(p => p.eligible && names.get(p.id).toLowerCase().includes(term) && !players.has(p.id) && !active.has(p.id)).slice(0,8)) {
         const button = document.createElement('button');
         button.className = 'member-tile';
         button.textContent = names.get(person.id);
