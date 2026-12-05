@@ -73,7 +73,7 @@ export function connectMemberDining(db, openPage, closePage, clubDate) {
         const [specials, menu, open] = (await Promise.all([
           db.from('restaurant_specials').select('title,description,price').eq('published',true).eq('special_date',clubDate()),
           db.from('restaurant_menu').select('id,name,category,description,price,available').eq('published',true).order('category').order('name'),
-          db.from('facility_status').select('status').eq('facility','restaurant').maybeSingle()
+          db.from('restaurant_schedule_status').select('status').maybeSingle()
         ])).map(value);
         orderingOpen = open?.status === 'open';
         status.textContent = requestSent
