@@ -4,6 +4,9 @@ import {
   Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import ActivityScreen from './ActivityScreen';
+import EventsScreen from './EventsScreen';
+import GuestsScreen from './GuestsScreen';
 import DiningScreen from './DiningScreen';
 import GolfScreen from './GolfScreen';
 import { club, getClubSnapshot, getMemberProfile } from './club-api';
@@ -113,7 +116,7 @@ function MemberApp() {
           <Text style={styles.wordmark}>LGCC</Text>
           <Text style={styles.clubName}>LEBANON GOLF & COUNTRY CLUB</Text>
         </View>
-        {profile && !['Account','Golf','Dining'].includes(screen) &&
+        {profile && screen==='Home' &&
           <Pressable accessibilityRole="button" style={styles.headerButton} onPress={() => setScreen('Account')}>
             <Text style={styles.headerButtonText}>My account</Text>
           </Pressable>}
@@ -124,7 +127,7 @@ function MemberApp() {
           <ScrollView
             style={styles.body}
             contentContainerStyle={styles.page}
-            refreshControl={!['Golf','Dining'].includes(screen)?<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={green} />:undefined}
+            refreshControl={screen==='Home'?<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={green} />:undefined}
             keyboardShouldPersistTaps="handled"
           >
             {!!dataError && <Notice message={dataError} action="Try again" onPress={refresh} />}
@@ -138,13 +141,12 @@ function MemberApp() {
               <GolfScreen profile={profile} onBack={showHome} />
             ) : screen === 'Dining' ? (
               <DiningScreen profile={profile} onBack={showHome} />
-            ) : screen === 'Calendar' ? (
-              <>
-                <Action label="‹ Home" onPress={showHome} secondary />
-                <Text style={styles.heading} accessibilityRole="header">Club calendar</Text>
-                {data?.events.map(event => <EventRow key={event.id} event={event} />)}
-                {data && !data.events.length && <Text style={styles.detail}>No upcoming events.</Text>}
-              </>
+            ) : screen === 'Guests' ? (
+              <GuestsScreen profile={profile} onBack={showHome} />
+            ) : screen === 'Calendar' || screen === 'LGA' ? (
+              <EventsScreen key={screen} profile={profile} onBack={showHome} lga={screen==='LGA'} events={data?.events} refresh={refresh} />
+            ) : screen === 'Activity' ? (
+              <ActivityScreen profile={profile} onBack={()=>setScreen('Account')} />
             ) : screen === 'Account' ? (
               <>
                 <Action label="‹ Home" onPress={showHome} secondary />
@@ -153,6 +155,7 @@ function MemberApp() {
                   <Text style={styles.cardTitle}>{profile.firstName} {profile.lastName}</Text>
                   <Text style={styles.detail}>Member #{profile.memberNumber}</Text>
                 </View>
+                <Action label="Member Activity ›" onPress={()=>setScreen('Activity')} />
                 <Action label="Sign out" onPress={signOut} secondary />
               </>
             ) : (
@@ -175,6 +178,10 @@ function MemberApp() {
                 </View>
                 <Action label="Golf ›" onPress={() => setScreen('Golf')} />
                 <Action label="Dining ›" onPress={() => setScreen('Dining')} />
+                <View style={styles.homeActions}>
+                  <Action label="Guests ›" onPress={()=>setScreen('Guests')} />
+                  <Action label="LGA ›" onPress={()=>setScreen('LGA')} />
+                </View>
                 <Action label="Club calendar ›" onPress={() => setScreen('Calendar')} />
                 {data?.events.slice(0,2).map(event => <EventRow key={event.id} event={event} />)}
               </>
@@ -262,6 +269,7 @@ const styles = StyleSheet.create({
   welcome:{padding:17,backgroundColor:green,borderRadius:14,gap:4},
   welcomeTitle:{fontFamily:'Georgia',fontSize:29,color:'#fffaf0'},
   welcomeMember:{color:gold,fontSize:14,fontWeight:'600'},
+  homeActions:{flexDirection:'row',gap:8},
   statusGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},
   statusCard:{flexBasis:'47%',flexGrow:1,minHeight:69,justifyContent:'center',gap:4,padding:10,borderRadius:12,backgroundColor:'#fffef9',borderColor:'#dddcd0',borderWidth:1},
   card:{gap:5,padding:12,borderRadius:12,backgroundColor:'#fffef9',borderColor:'#dddcd0',borderWidth:1},

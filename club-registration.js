@@ -1,10 +1,13 @@
+import {cancellationAvailable,changeMemberSignup,memberEvent,memberEventStatus,memberSignup,registrationAvailable} from './native/member-events-data.js';
+
 const clubZone = 'America/Chicago';
 const centralDate = new Intl.DateTimeFormat('en-US', {dateStyle:'medium',timeStyle:'short',timeZone:clubZone});
 const centralInput = new Intl.DateTimeFormat('sv-SE', {
   timeZone:clubZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'
 });
 
-export const registrationLabels = {registered:'Registered',waitlisted:'Waitlisted',cancelled:'Cancelled'};
+export {memberEventStatus as registrationLabels};
+const registrationLabels = memberEventStatus;
 
 export function centralInputValue(value) {
   return value ? centralInput.format(new Date(value)).replace(' ','T') : '';
@@ -22,7 +25,6 @@ export function centralTimestamp(local, existing) {
 }
 
 export function connectMemberCalendar(db, openPage, closePage) {
-  const eventColumns = 'id,name,description,start_date,location_note,entry_fee,entry_fee_note,status,registration_required,registration_open_date,registration_close_date,team_based,allow_cancellation';
   document.addEventListener('click', event => {
     const button = event.target.closest('button[data-club-event]');
     if (button) details(button.dataset.clubEvent, button.closest('#monthCalendar'));
@@ -41,14 +43,11 @@ export function connectMemberCalendar(db, openPage, closePage) {
     const status = page.querySelector('[role=status]');
 
     async function load() {
-      const [sessionResult, eventResult] = await Promise.all([
+      const [sessionResult,event] = await Promise.all([
         db.auth.getSession(),
-        db.from('club_events').select(eventColumns).eq('id',id).in('audience',['public','members'])
-          .not('status','in','(draft,cancelled)').maybeSingle()
+        memberEvent(db,id)
       ]);
       if (sessionResult.error) throw sessionResult.error;
-      if (eventResult.error) throw eventResult.error;
-      const event = eventResult.data;
       const session = sessionResult.data.session;
       content.replaceChildren();
       if (!event) {
@@ -71,10 +70,7 @@ export function connectMemberCalendar(db, openPage, closePage) {
         return;
       }
 
-      const now = Date.now();
-      const open = ['scheduled','open'].includes(event.status) && now < Date.parse(event.start_date)
-        && (!event.registration_open_date || now >= Date.parse(event.registration_open_date))
-        && (!event.registration_close_date || now < Date.parse(event.registration_close_date));
+      const open = registrationAvailable(event);
       if (!session) {
         if (open) {
           addText(content,'Sign in with your member account to register.');
@@ -95,19 +91,18 @@ export function connectMemberCalendar(db, openPage, closePage) {
       }
       const [membership, signup] = await Promise.all([
         db.from('memberships').select('id').eq('id',person.membership_id).eq('active',true).maybeSingle(),
-        db.from('event_registrations').select('status').eq('event_id',id).eq('person_id',person.id).maybeSingle()
+        memberSignup(db,id,person.id)
       ]);
       if (membership.error) throw membership.error;
-      if (signup.error) throw signup.error;
       if (!membership.data) {
         addText(content,'An active linked membership is required.');
         return;
       }
 
-      const state = signup.data?.status;
+      const state = signup?.status;
       if (state) addText(content,'Your registration · ' + registrationLabels[state]);
       if (state === 'registered' || state === 'waitlisted') {
-        if (event.allow_cancellation && now < Date.parse(event.start_date) && event.status !== 'completed') {
+        if (cancellationAvailable(event)) {
           const cancel = addButton('Cancel registration', () => {
             cancel.hidden = true;
             const confirm = addButton('Confirm cancellation', () => change(true));
@@ -132,8 +127,7 @@ export function connectMemberCalendar(db, openPage, closePage) {
       const controls = [...content.querySelectorAll('button')];
       controls.forEach(control => { control.disabled = true; });
       try {
-        const {data,error} = await db.rpc('change_club_registration',{p_event:id,p_cancel:cancel});
-        if (error) throw error;
+        const data = await changeMemberSignup(db,id,cancel);
         await load();
         status.textContent = registrationLabels[data];
       } catch (error) {

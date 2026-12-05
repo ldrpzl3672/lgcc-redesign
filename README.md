@@ -118,8 +118,10 @@ The `native/` directory contains the Expo React Native App Store project. The we
 
 Run `npm ci` from `native/` to install pinned dependencies and `npm run export:ios` to verify the iOS JavaScript bundle. A signed TestFlight build and App Store distribution require an Apple development build and signing. The current bundle ID, `com.lebanongolfcountryclub.member`, is provisional until it is registered in the club's Apple developer account. This change creates no store listing and starts no paid hosting service.
 
-Native guest registration and event registration still need their screens. The website workflows and shared backend are already available for them to use.
+Native guest requests, individual event registration, LGA notices and Member Activity use the shared website data. Team registration and automatic push notifications remain pending.
 
 The native Golf page now uses the shared golf check-ins and scorecard tables. A linked member can select walking or a cart, sign in, check out, open Golf history, and resume a saved website scorecard on the last saved hole. The app and website import the same course pars, default score logic and completion rules. The native screen supports one-hole entry, review, submission, and starting a linked nine-hole extra card. Live scores still follow the existing scorekeeper ownership rules.
 
 The native Dining page uses the same published menu, daily specials, restaurant hours and pickup API as the website. Active linked members can review a cart, place an order using their linked member number, and view or refresh their own pickup history. The app stores an unconfirmed request in the iOS Keychain and retries it with the same request ID. Restaurant staff handle the order from the existing web queue. JavaScript checks, the iOS bundle and rollback-only Supabase pickup tests passed.
+
+Native Guests supports sending 3–5 player guest requests and reading Pro Shop decisions. Native Calendar and LGA open event details and support individual registration, waitlisting and cancellation through the same RPC as the website. Native Member Activity shows the member's pickup order history and the two pending external data integrations.
