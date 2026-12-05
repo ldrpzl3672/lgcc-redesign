@@ -50,3 +50,6 @@ Replace images in `/assets`:
 
 ## Mandatory interaction policy — supersedes earlier dialog guidance
 Popups are exclusively for read-only notifications with dismissal only. Never use modal dialogs, browser confirm prompts, or popups for data entry, editing, selections, approvals, or confirmations. Use dedicated full-page views or inline controls instead. Apply this to all future website and app development. Existing interactive notification composers and confirmation dialogs must be migrated to this policy.
+
+## Interaction policy clarification (latest, supersedes prior popup rules)
+Popups may display notifications and simple checkbox-only inputs, with action/dismiss buttons. Never put text entry, textareas, search fields, password fields, numeric entry, or keyboard-dependent inputs in popups. Use dedicated pages for these. Keep checkbox dialogs compact and avoid automatic keyboard activation. Applies to all website and app development.
