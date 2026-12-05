@@ -1,3 +1,4 @@
+import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
 import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
 
@@ -170,8 +171,7 @@ export function connectMemberGolf(db, openPage, closePage) {
     }
 
     async function guests() {
-      const rows = result(await db.from('golf_guest_requests').select('play_date,guest_names,member_count,status,staff_note')
-        .eq('host_id', person.id).order('created_at', { ascending: false }).limit(20));
+      const rows = await memberGuestRequests(db,person.id);
       content.innerHTML = `<form>
         <label>Play date<input type="date" name="date" required></label>
         <label>Members playing, including you<select name="members">
@@ -188,12 +188,44 @@ export function connectMemberGolf(db, openPage, closePage) {
         const heading = document.createElement('strong');
         const guests = document.createElement('p');
         heading.textContent = row.play_date + ' · ' + row.status;
-        guests.textContent = row.guest_names.join(', ');
+        const group = approvedGuestGroup(row);
+        guests.textContent = group.guests.join(', ') || 'No guests in the current group.';
+        if (group.count != null) guests.textContent += ' · ' + group.count + ' players';
         entry.append(heading, guests);
         if (row.staff_note) {
           const note = document.createElement('p');
           note.textContent = row.staff_note;
           entry.append(note);
+        }
+        if (row.change_state === 'pending') {
+          const pending = document.createElement('p');
+          pending.textContent = 'Group change awaiting Pro Shop approval.';
+          entry.append(pending);
+        }
+        if (['approved','declined'].includes(row.change_state)) {
+          const decision = document.createElement('p');
+          decision.textContent = 'Group change ' + row.change_state + (row.change_note ? ' · ' + row.change_note : '');
+          entry.append(decision);
+        }
+        if (row.status === 'approved' && row.play_date >= clubDate()) {
+          if (group.count != null && group.count < 3) {
+            const short = document.createElement('p');
+            short.textContent = 'The Pro Shop can see this group is short.';
+            entry.append(short);
+          }
+          const control = document.createElement('button');
+          control.type = 'button';
+          control.textContent = row.change_state === 'pending' ? 'Withdraw proposed change' : 'Manage group';
+          control.onclick = async () => {
+            if (row.change_state !== 'pending') return manageGroup(row,group);
+            control.disabled = true;
+            try {
+              await changeGuestGroup(db,row,null,null);
+              await guests();
+              status.textContent = 'Proposed change withdrawn.';
+            } catch (error) { status.textContent = error.message;control.disabled = false; }
+          };
+          entry.append(control);
         }
         history.append(entry);
       }
@@ -201,16 +233,37 @@ export function connectMemberGolf(db, openPage, closePage) {
       const form = content.querySelector('form');
       form.elements.date.min = form.elements.date.value = clubDate();
       submit(form, async () => {
-        const names = form.elements.guests.value.split('\n').map(name => name.trim()).filter(Boolean);
-        const memberCount = Number(form.elements.members.value);
-        const total = memberCount + names.length;
-        if (!names.length || total < 3 || total > 5 || names.some(name => name.length > 80)) {
-          throw new Error('Enter at least one guest and 3–5 total players. Use up to 80 characters per guest name.');
-        }
-        result(await db.from('golf_guest_requests').insert({
-          host_id: person.id, play_date: form.elements.date.value, guest_names: names, member_count: memberCount
-        }));
+        await createGuestRequest(db,person.id,form.elements.date.value,Number(form.elements.members.value),
+          form.elements.guests.value.split('\n'));
       }, guests);
+    }
+
+    function manageGroup(row,group) {
+      const panel = document.createElement('section');
+      panel.className = 'member-account lg-scorecard';
+      panel.innerHTML = `<div class="lg-golf-hero"><button class="lg-action lg-back" type="button" data-back>← Guests</button><h2>Manage guest group</h2></div>
+        <div class="lg-score-content"><form class="lg-score-surface">
+        <label>Members playing, including you<select name="members"></select></label>
+        <label>Guest names, one per line<textarea name="guests" rows="4" maxlength="324"></textarea></label>
+        <p>Remove a name to take a guest out of the group. New guests need Pro Shop approval.</p>
+        <button class="lg-action lg-primary" type="submit">Save group</button><p role="status"></p>
+        </form></div>`;
+      panel.querySelector('[data-back]').onclick = () => show('Guests');
+      const form = panel.querySelector('form');
+      for (let count=1;count<=5;count++) form.elements.members.add(new Option(String(count),String(count)));
+      form.elements.members.value = group.members ?? 1;
+      form.elements.guests.value = group.guests.join('\n');
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const save = form.querySelector('[type=submit]');
+        const note = form.querySelector('[role=status]');
+        save.disabled = true;
+        try {
+          await changeGuestGroup(db,row,Number(form.elements.members.value),form.elements.guests.value.split('\n').map(name=>name.trim()).filter(Boolean));
+          await show('Guests');
+        } catch (error) {note.textContent=error.message;save.disabled=false;}
+      };
+      openPage(panel);
     }
   }
 }

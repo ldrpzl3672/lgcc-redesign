@@ -46,7 +46,7 @@ export async function listLgaEvents(db) {
 }
 
 export async function memberGuestRequests(db,personId) {
-  return result(await db.from('golf_guest_requests').select('id,play_date,guest_names,member_count,status,staff_note')
+  return result(await db.from('golf_guest_requests').select('id,play_date,guest_names,member_count,status,staff_note,group_guest_names,group_member_count,group_revision,proposed_guest_names,proposed_member_count,change_state,change_note')
     .eq('host_id',personId).order('created_at',{ascending:false}).limit(20));
 }
 
@@ -64,5 +64,23 @@ export async function createGuestRequest(db,personId,playDate,memberCount,names)
   const guest_names = guestNamesForRequest(names,memberCount);
   return result(await db.from('golf_guest_requests').insert({
     host_id:personId,play_date:playDate,member_count:memberCount,guest_names
+  }));
+}
+
+export function approvedGuestGroup(request) {
+  const members=request.group_member_count??request.member_count;
+  const guests=request.group_guest_names??request.guest_names;
+  return {members,guests,count:members==null?null:members+guests.length};
+}
+
+export async function changeGuestGroup(db,request,members,guests) {
+  return result(await db.rpc('change_golf_guest_group',{
+    p_id:request.id,p_revision:request.group_revision,p_members:members,p_guests:guests
+  }));
+}
+
+export async function reviewGuestGroup(db,request,approved,note) {
+  return result(await db.rpc('review_golf_guest_group',{
+    p_id:request.id,p_revision:request.group_revision,p_approve:approved,p_note:note
   }));
 }

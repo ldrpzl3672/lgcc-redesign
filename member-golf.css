@@ -309,3 +309,8 @@
 .lg-activity-order summary::after { content: '›'; color: #785d27; }
 .lg-activity-order[open] summary::after { content: '⌄'; }
 .lg-activity-order ul { padding-left: 20px; margin: 3px 0 8px; font-size: 14px; }
+
+.lg-score-surface form,.lg-score-content > form.lg-score-surface {
+  display: grid;
+  gap: 10px;
+}
