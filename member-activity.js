@@ -54,7 +54,7 @@ export function connectMemberActivity(db, openPage, closePage) {
     content.append(status);
 
     try {
-      const person = await activePerson(page,status);
+      const person = await activePerson(page,content,status);
       if (!person) return;
       status.remove();
       const orders = element('section',null,'lg-score-surface lg-activity-card');
@@ -91,7 +91,7 @@ export function connectMemberActivity(db, openPage, closePage) {
     }
   }
 
-  async function activePerson(page,status) {
+  async function activePerson(page,content,status) {
       const { data, error } = await db.auth.getSession();
       if (error) throw error;
       if (!data.session) {
@@ -124,7 +124,7 @@ export function connectMemberActivity(db, openPage, closePage) {
     status.setAttribute('role','status');
     content.append(status);
     try {
-      const person = await activePerson(page,status);
+      const person = await activePerson(page,content,status);
       if (!person) return;
       const list = element('div',null,'lg-activity-orders');
       const controls = element('div',null,'lg-review-actions');
