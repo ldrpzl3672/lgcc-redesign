@@ -53,3 +53,20 @@ Popups are exclusively for read-only notifications with dismissal only. Never us
 
 ## Interaction policy clarification (latest, supersedes prior popup rules)
 Popups may display notifications and simple checkbox-only inputs, with action/dismiss buttons. Never put text entry, textareas, search fields, password fields, numeric entry, or keyboard-dependent inputs in popups. Use dedicated pages for these. Keep checkbox dialogs compact and avoid automatic keyboard activation. Applies to all website and app development.
+
+
+## Development preview handoff
+
+Use the `lgcc-preview` branch, the [Cloudflare preview](https://lgcc-preview.pages.dev), and the LGCC-Member Supabase project (`tyulvbgkxnhqqljpwhjk`). Keep production and Par3-Golf separate. The preview reads the same account, calendar and operational tables from both member and staff screens. The latest interaction policy also permits simple confirmation popups without keyboard input.
+
+### Golf operations and member LGA
+
+- Member Golf supports individual sign-in with walking, club cart or personal cart, shows the active round for the club's Central date, and keeps finished rounds in today's history. The database blocks a duplicate active round and rejects member sign-in when the course is closed or delayed.
+- Pro Shop can batch sign in up to five members and attach riders to a driver's cart. The daily view counts each physical club or personal cart once and keeps it counted while any signed-in rider remains. Older records without a cart ID appear separately. Finished rounds are available through the history checkbox.
+- Guests supports sending a request for a group of three to five, including its host, and reading the Pro Shop decision and note. Staff review only updates a request if it is still pending. Group membership changes, guest check-in and push notifications are pending.
+- Member LGA reads published notices and upcoming scheduled events from the existing administration tables.
+- Course and weather notification text entry now opens in a full-page editor inside Pro Shop.
+
+The golf operations SQL under `supabase/migrations` was applied to LGCC-Member using Supabase migration history. JavaScript syntax checks, cart calculations and rollback-only member/staff database tests passed. Run the browser acceptance check with a linked active member and a separate Pro Shop account. Check sign-in, checkout, one cart with two riders, guest request and decision, LGA visibility and back navigation on iPhone Safari.
+
+Remaining work includes member-managed playing groups and late joins, automatic course-close checkout, scorekeeping, restaurant pickup orders, calendar registration, staff onboarding, the installable member app and push notifications. Member account activity still uses placeholders for outside data.
