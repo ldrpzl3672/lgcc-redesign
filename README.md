@@ -47,3 +47,6 @@ Replace images in `/assets`:
 - Verify mobile Safari and desktop layouts before calling a screen complete; distinguish mockups from tested deployments.
 
 - Use dedicated full-page views for substantial data entry and editing (events, menus, notices, membership forms); reserve dialogs for quick confirmations and simple selections. Avoid automatic keyboard focus and unnecessary autofill.
+
+## Mandatory interaction policy — supersedes earlier dialog guidance
+Popups are exclusively for read-only notifications with dismissal only. Never use modal dialogs, browser confirm prompts, or popups for data entry, editing, selections, approvals, or confirmations. Use dedicated full-page views or inline controls instead. Apply this to all future website and app development. Existing interactive notification composers and confirmation dialogs must be migrated to this policy.
