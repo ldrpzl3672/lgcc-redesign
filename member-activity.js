@@ -1,3 +1,4 @@
+import {inboxAreas,inboxDate,markInboxRead,memberInbox} from './native/inbox-data.js';
 import { loadMemberPickupOrders, money, statusLabels } from './restaurant-pickup.js';
 
 const dateTime = new Intl.DateTimeFormat('en-US', {
@@ -41,6 +42,7 @@ export function connectMemberActivity(db, openPage, closePage) {
     content.append(
       tile('Club calendar','Upcoming club events', () => { closePage(page);calendar.click(); }),
       tile('Member Activity','Pickup orders, restaurant purchases and dues', () => activity('← Club information', clubInformation)),
+      tile('Notifications','Order pickup, guest approvals and event updates', () => inbox('← Club information', clubInformation)),
       tile('My account','Membership information and sign-in', () => { closePage(page);login.click(); })
     );
   }
@@ -52,29 +54,8 @@ export function connectMemberActivity(db, openPage, closePage) {
     content.append(status);
 
     try {
-      const { data, error } = await db.auth.getSession();
-      if (error) throw error;
-      if (!data.session) {
-        status.textContent = 'Sign in to see your member activity.';
-        content.append(button('Member login', () => { closePage(page);login.click(); }, 'lg-primary'));
-        return;
-      }
-
-      const profile = await db.from('people').select('id,membership_id,active,account_eligible,account_status')
-        .eq('user_id',data.session.user.id).maybeSingle();
-      if (profile.error) throw profile.error;
-      const person = profile.data;
-      if (!person?.active || !person.account_eligible || person.account_status !== 'active' || !person.membership_id) {
-        status.textContent = 'An active linked membership is required to see account activity.';
-        return;
-      }
-      const membership = await db.from('memberships').select('id').eq('id',person.membership_id).eq('active',true).maybeSingle();
-      if (membership.error) throw membership.error;
-      if (!membership.data) {
-        status.textContent = 'Your membership is inactive or unavailable.';
-        return;
-      }
-
+      const person = await activePerson(page,status);
+      if (!person) return;
       status.remove();
       const orders = element('section',null,'lg-score-surface lg-activity-card');
       const list = element('div',null,'lg-activity-orders');
@@ -110,7 +91,84 @@ export function connectMemberActivity(db, openPage, closePage) {
     }
   }
 
-  return { open: () => activity() };
+  async function activePerson(page,status) {
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+      if (!data.session) {
+        status.textContent = 'Sign in to continue.';
+        content.append(button('Member login', () => { closePage(page);login.click(); }, 'lg-primary'));
+        return null;
+      }
+
+      const profile = await db.from('people').select('id,membership_id,active,account_eligible,account_status')
+        .eq('user_id',data.session.user.id).maybeSingle();
+      if (profile.error) throw profile.error;
+      const person = profile.data;
+      if (!person?.active || !person.account_eligible || person.account_status !== 'active' || !person.membership_id) {
+        status.textContent = 'An active linked membership is required.';
+        return null;
+      }
+      const membership = await db.from('memberships').select('id').eq('id',person.membership_id).eq('active',true).maybeSingle();
+      if (membership.error) throw membership.error;
+      if (!membership.data) {
+        status.textContent = 'Your membership is inactive or unavailable.';
+        return null;
+      }
+
+      return person;
+  }
+
+  async function inbox(backLabel='← My account', back=()=>login.click()) {
+    const {page,content} = newPage('Notifications',backLabel,back);
+    const status = element('p','Loading notifications…');
+    status.setAttribute('role','status');
+    content.append(status);
+    try {
+      const person = await activePerson(page,status);
+      if (!person) return;
+      const list = element('div',null,'lg-activity-orders');
+      const controls = element('div',null,'lg-review-actions');
+      const refresh = button('Refresh',()=>load());
+      const all = button('Mark all read',()=>mark());
+      all.hidden = true;
+      controls.append(refresh,all);
+      content.append(controls,list);
+      await load();
+
+      async function load() {
+        refresh.disabled=all.disabled=true;
+        try {
+          const rows=await memberInbox(db,person.id);
+          status.textContent=rows.length?'':'No notifications yet.';
+          all.hidden=!rows.some(row=>!row.read_at);
+          list.replaceChildren(...rows.map(row=>{
+            const card=element('article',null,'lg-score-surface lg-inbox-item');
+            card.append(element('h3',row.title),element('p',inboxDate.format(new Date(row.created_at))+' CT'+(row.read_at?'':' · New')));
+            if(row.message)card.append(element('p',row.message));
+            const actions=element('div',null,'lg-inbox-actions');
+            actions.append(button(inboxAreas[row.kind]+' ›',()=>{
+              closePage(page);
+              if(row.kind==='calendar')calendar.click();
+              else document.querySelector('[data-page="'+inboxAreas[row.kind]+'"]').click();
+            },'lg-primary'));
+            if(!row.read_at) actions.append(button('Mark read',()=>mark(row.id)));
+            card.append(actions);
+            return card;
+          }));
+        } catch(error) {status.textContent=error.message||'Unable to load notifications.';}
+        finally {refresh.disabled=all.disabled=false;}
+      }
+
+      async function mark(id) {
+        for(const control of content.querySelectorAll('button'))control.disabled=true;
+        try {await markInboxRead(db,person.id,id);await load();}
+        catch(error){status.textContent=error.message||'Unable to update notifications.';}
+        finally {for(const control of content.querySelectorAll('button'))control.disabled=false;}
+      }
+    } catch(error){status.textContent=error.message||'Unable to load notifications.';}
+  }
+
+  return { open: () => activity(), inbox: () => inbox() };
 }
 
 function tile(title, subtitle, action) {

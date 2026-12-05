@@ -6,6 +6,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import ActivityScreen from './ActivityScreen';
 import EventsScreen from './EventsScreen';
+import InboxScreen from './InboxScreen';
 import GuestsScreen from './GuestsScreen';
 import DiningScreen from './DiningScreen';
 import GolfScreen from './GolfScreen';
@@ -143,6 +144,8 @@ function MemberApp() {
               <DiningScreen profile={profile} onBack={showHome} />
             ) : screen === 'Guests' ? (
               <GuestsScreen profile={profile} onBack={showHome} />
+            ) : screen === 'Inbox' ? (
+              <InboxScreen profile={profile} onBack={showHome} onOpen={kind=>setScreen({pickup:'Dining',guests:'Guests',calendar:'Calendar'}[kind])} />
             ) : screen === 'Calendar' || screen === 'LGA' ? (
               <EventsScreen key={screen} profile={profile} onBack={showHome} lga={screen==='LGA'} events={data?.events} refresh={refresh} />
             ) : screen === 'Activity' ? (
@@ -182,6 +185,7 @@ function MemberApp() {
                   <Action label="Guests ›" onPress={()=>setScreen('Guests')} />
                   <Action label="LGA ›" onPress={()=>setScreen('LGA')} />
                 </View>
+                <Action label="Notifications ›" onPress={()=>setScreen('Inbox')} secondary />
                 <Action label="Club calendar ›" onPress={() => setScreen('Calendar')} />
                 {data?.events.slice(0,2).map(event => <EventRow key={event.id} event={event} />)}
               </>

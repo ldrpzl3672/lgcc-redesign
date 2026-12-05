@@ -314,3 +314,9 @@
   display: grid;
   gap: 10px;
 }
+
+.member-account .member-activity-link + .member-activity-link { margin-top: 7px; }
+.lg-inbox-item { margin-bottom: 8px; }
+.lg-inbox-item h3 { margin: 0 0 5px; }
+.lg-inbox-item p { margin: 5px 0; }
+.lg-inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
