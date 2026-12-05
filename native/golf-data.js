@@ -52,3 +52,13 @@ export async function saveScorecard(db,card,players,hole,submitted) {
   if (!row) throw new Error('This scorecard changed on another device. Reopen it from Golf history.');
   return row;
 }
+
+export async function managePlayingGroup(db,action='read',value=null,travel=null) {
+  return dataOf(await db.rpc('golf_playing_group',{p_action:action,p_value:value,p_travel:travel}));
+}
+
+export async function approvedGolfGuests(db,personId) {
+  return dataOf(await db.from('golf_guest_requests')
+    .select('id,guest_names,group_guest_names').eq('host_id',personId)
+    .eq('play_date',clubDate.format(new Date())).eq('status','approved'));
+}

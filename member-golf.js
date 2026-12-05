@@ -1,3 +1,4 @@
+import { approvedGolfGuests, managePlayingGroup } from './native/golf-data.js';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
 import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
@@ -105,6 +106,12 @@ export function connectMemberGolf(db, openPage, closePage) {
         });
       }
       const finished = rows.filter(row => row.ended_at).length;
+      const groupButton = document.createElement('button');
+      groupButton.type = 'button';
+      groupButton.textContent = 'Playing group →';
+      groupButton.className = 'golf-history-link';
+      groupButton.onclick = () => playingGroup(!!current);
+      content.append(groupButton);
       const historyButton = document.createElement('button');
       historyButton.type = 'button';
       historyButton.textContent = 'Scorecards & Golf History →';
@@ -116,6 +123,65 @@ export function connectMemberGolf(db, openPage, closePage) {
         history.textContent = 'Rounds finished today: ' + finished;
         content.append(history);
       }
+    }
+
+    async function playingGroup(active) {
+      const panel=document.createElement('section');
+      panel.className='member-account lg-scorecard';
+      panel.innerHTML='<div class="lg-golf-hero"><button class="lg-action lg-back" type="button" data-back>← Golf</button><h2>Playing group</h2></div><div class="lg-score-content"><p role="status"></p><div data-group></div></div>';
+      panel.querySelector('[data-back]').onclick=()=>show('Golf');
+      const region=panel.querySelector('[data-group]');
+      const feedback=panel.querySelector('[role=status]');
+      openPage(panel);
+      const addText=text=>{
+        const line=document.createElement('p');
+        line.textContent=text;
+        region.append(line);
+      };
+      const addButton=(label,work)=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='lg-action';
+        button.textContent=label;
+        button.onclick=work;
+        region.append(button);
+        return button;
+      };
+      async function act(action,value=null,travel=null) {
+        const controls=[...region.querySelectorAll('button,input,select')];
+        controls.forEach(control=>{control.disabled=true;});
+        feedback.textContent='Loading…';
+        try {
+          const group=await managePlayingGroup(db,action,value,travel);
+          region.replaceChildren();
+          feedback.textContent='';
+          if(group){
+            addText('Join code '+group.code);
+            addText('Share this code with members joining your group.');
+            for(const player of group.players)addText(player.name+(player.guest?' · Guest':'')+' · '+travelModes[player.travel]);
+            if(group.host){
+              for(const request of await approvedGolfGuests(db,person.id)){
+                const names=request.group_guest_names??request.guest_names;
+                if(!names.length)continue;
+                addText('Approved guests: '+names.join(', '));
+                addButton('Check in walking',()=>act('guests',request.id,'walking'));
+                if(names.length===1)addButton('Share my cart',()=>act('guests',request.id,'share'));
+              }
+            }
+          } else if(active) addButton('Start playing group',()=>act('start'));
+          else{
+            const form=document.createElement('form');
+            form.className='lg-score-surface';
+            form.innerHTML='<label>Join code<input name="code" autocomplete="off" autocapitalize="characters" required minlength="10" maxlength="10"></label><label>Travel<select name="travel"></select></label><button type="submit" class="lg-action lg-primary">Join group and sign in</button>';
+            for(const [id,label] of Object.entries({...travelModes,share:'Share a cart'}))form.elements.travel.add(new Option(label,id));
+            form.onsubmit=event=>{event.preventDefault();act('join',form.elements.code.value,form.elements.travel.value);};
+            region.append(form);
+          }
+          addButton('Refresh group',()=>act('read'));
+        } catch(error){feedback.textContent=error.message||'Unable to load the playing group.';}
+        finally{controls.forEach(control=>{control.disabled=false;});}
+      }
+      await act('read');
     }
 
     function promptScore() {

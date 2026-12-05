@@ -1,6 +1,7 @@
 import React, {useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {randomUUID} from 'expo-crypto';
+import PlayingGroupScreen from './PlayingGroupScreen';
 import {club} from './club-api';
 import {canSubmit,LGCC_PARS,prefillScoreHole,relativeToPar,scoreTotal} from './golf-rules';
 import {golfOverview,leaveCourse,readScorecard,saveScorecard,signInForGolf,startScorecard,travelModes} from './golf-data';
@@ -103,6 +104,11 @@ export default function GolfScreen({profile,onBack}) {
     } else history();
   }
 
+  if(view==='Playing group')return <PlayingGroupScreen profile={profile} active={!!overview?.active} onBack={()=>{
+    setView('Golf');
+    run(load);
+  }} />;
+
   const scored = players[0]?.strokes.filter(stroke=>stroke!=null).length ?? 0;
   return <>
     <Button label={view==='Golf'?'‹ Home':view==='Golf history'?'‹ Golf':view==='Verify round'?'‹ Scorecard':'‹ Golf history'}
@@ -126,6 +132,7 @@ export default function GolfScreen({profile,onBack}) {
         })} />
       </View> : <Text style={styles.detail}>{overview?'Golf sign-in is available when the course is open.':'Checking course status…'}</Text>}
       {!!overview?.active && <Button label="New scorecard" onPress={newCard} disabled={busy} />}
+      <Button label="Playing group ›" disabled={busy||!overview} onPress={()=>setView('Playing group')} />
       <Button label="Scorecards & Golf History ›" onPress={history} disabled={busy} />
       <Button label="Refresh Golf" onPress={()=>run(load)} disabled={busy} secondary />
     </>}

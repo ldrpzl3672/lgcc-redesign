@@ -85,7 +85,7 @@ export default function DiningScreen({profile,onBack}) {
       if (error.code === 'P0001') {
         await SecureStore.deleteItemAsync(pendingKey);
         setPending(null);
-        if (/menu changed/i.test(error.message)) {
+        if (/menu changed|preview menu was cleared/i.test(error.message)) {
           setCart([]);
           setView('Sammy’s at the Club');
           await refreshMenu();

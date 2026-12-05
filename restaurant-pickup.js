@@ -24,6 +24,11 @@ function orderCard(order, staff = false) {
   const card = element('article');
   card.className = staff ? 'board-post' : 'account-panel';
   card.append(element('strong', statusLabels[order.status]), element('p', orderTime.format(new Date(order.created_at)) + ' CT'));
+  if (staff && order.preview_fixture_id) {
+    const warning = element('p','TEST ORDER · Do not prepare or bill');
+    warning.className='guest-attention';
+    card.append(warning);
+  }
   if (staff) card.append(element('p', order.customer_name + ' · Member #' + order.membership_number));
   const items = element('ul');
   for (const item of order.items) items.append(element('li', item.quantity + ' × ' + item.name));
@@ -254,7 +259,7 @@ export async function showPickupQueue(db, controls) {
     reload.disabled = history.disabled = true;
     if (!automatic) status.textContent = typeof message === 'string' ? message : '';
     try {
-      let query = db.from('restaurant_pickup_orders').select('id,customer_name,membership_number,items,total_cents,status,created_at');
+      let query = db.from('restaurant_pickup_orders').select('id,customer_name,membership_number,items,total_cents,status,created_at,preview_fixture_id');
       query = completed ? query.in('status',['picked_up','cancelled']) : query.in('status',activeStatuses);
       const orders = value(await query.order('created_at',{ascending:!completed}).limit(50));
       const nextSignature = JSON.stringify(orders.map(order => [order.id, order.status]));
