@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, AppState, Image, KeyboardAvoidingView,
-  Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
+  ActivityIndicator, AppState, Image,
+  Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {AccountAccess,MemberVerification} from './AccountAccess';
 import ActivityScreen from './ActivityScreen';
 import EventsScreen from './EventsScreen';
 import InboxScreen from './InboxScreen';
@@ -124,7 +125,7 @@ function MemberApp() {
       </View>
 
       {!auth.ready ? <View style={styles.center}><ActivityIndicator color={green} /></View> :
-        !userId ? <Login initialMessage={auth.message} /> :
+        !userId ? <AccountAccess initialMessage={auth.message} /> :
           <ScrollView
             style={styles.body}
             contentContainerStyle={styles.page}
@@ -136,8 +137,7 @@ function MemberApp() {
               refreshing ? <ActivityIndicator color={green} /> :
                 <Action label="Sign out" onPress={signOut} secondary />
             ) : !profile ? (
-              <Notice title="Membership required" message="An active, linked LGCC membership is required. Contact the club office to verify your membership."
-                action="Sign out" onPress={signOut} />
+              <MemberVerification key={userId} userId={userId} refresh={refresh} onSignOut={signOut} />
             ) : screen === 'Golf' ? (
               <GolfScreen profile={profile} onBack={showHome} />
             ) : screen === 'Dining' ? (
@@ -195,45 +195,6 @@ function MemberApp() {
   );
 }
 
-function Login({initialMessage}) {
-  const [email,setEmail] = useState('');
-  const [password,setPassword] = useState('');
-  const [busy,setBusy] = useState(false);
-  const [message,setMessage] = useState(initialMessage);
-  async function signIn() {
-    if (busy || !email.trim() || !password) return;
-    setBusy(true);
-    setMessage('');
-    try {
-      const {error} = await club.auth.signInWithPassword({email:email.trim(),password});
-      if (error) throw error;
-    } catch (error) {
-      setMessage(error.message || 'Unable to sign in.');
-    } finally {
-      setBusy(false);
-      setPassword('');
-    }
-  }
-  return (
-    <KeyboardAvoidingView style={styles.body} behavior="padding">
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-        <Text style={styles.heading} accessibilityRole="header">Member sign-in</Text>
-        <Text style={styles.detail}>Use the same login as the LGCC website.</Text>
-        <Text style={styles.label}>Email</Text>
-        <TextInput accessibilityLabel="Email" style={styles.input} value={email} onChangeText={setEmail}
-          autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email"
-          textContentType="username" editable={!busy} />
-        <Text style={styles.label}>Password</Text>
-        <TextInput accessibilityLabel="Password" style={styles.input} value={password} onChangeText={setPassword}
-          secureTextEntry autoComplete="current-password" textContentType="password" editable={!busy}
-          returnKeyType="go" onSubmitEditing={signIn} />
-        {!!message && <Text accessibilityRole="alert" style={styles.red}>{message}</Text>}
-        <Action label={busy?'Signing in…':'Sign in'} onPress={signIn} disabled={busy||!email.trim()||!password} />
-      </ScrollView>
-    </KeyboardAvoidingView>
-  );
-}
-
 function EventRow({event}) {
   return <View style={styles.card}>
     <Text style={styles.cardTitle}>{event.name}</Text>
@@ -280,8 +241,6 @@ const styles = StyleSheet.create({
   cardTitle:{color:green,fontSize:16,fontWeight:'650'},
   detail:{color:muted,fontSize:14,lineHeight:19},
   green:{color:'#216235'},gold:{color:'#775811'},red:{color:'#9d2d2d'},neutral:{color:muted},
-  label:{fontWeight:'650',color:green,fontSize:14},
-  input:{minHeight:47,borderWidth:1,borderColor:'#c4d0c7',borderRadius:9,paddingHorizontal:12,color:green,backgroundColor:'#fffef9',fontSize:17},
   action:{minHeight:46,justifyContent:'center',paddingHorizontal:12,paddingVertical:8,borderRadius:9,backgroundColor:green},
   actionLabel:{fontWeight:'650',fontSize:16,color:'#fffaf0'},
   secondary:{backgroundColor:'#fffef9',borderWidth:1,borderColor:'#c4d0c7'},
