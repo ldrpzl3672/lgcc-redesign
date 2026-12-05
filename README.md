@@ -100,3 +100,14 @@ Member golf scorecards use the approved forest-green, cream and gold style, with
 ### Member Activity and Club Information
 
 My Account and Club Information link to a dedicated Member Activity page. Active linked members can expand their latest 25 pickup orders to see item quantities, order totals and current status. The page queries the signed-in person's orders under the existing Supabase policies. The separate Restaurant Purchases and Membership Dues sections indicate that posted transactions will appear once the source records are connected. Club Information also links to the shared calendar and account.
+
+### iPhone Home Screen launchers
+
+| App | Preview entry point |
+|---|---|
+| LGCC Member | [Member home](https://lgcc-preview.pages.dev/) |
+| LGCC Pro Shop | [Pro Shop](https://lgcc-preview.pages.dev/admin.html?department=pro_shop) |
+| LGCC Restaurant | [Restaurant](https://lgcc-preview.pages.dev/admin.html?department=restaurant) |
+| LGCC Board | [Board](https://lgcc-preview.pages.dev/admin.html?department=board) |
+
+Open the appropriate URL in Safari, then choose Share → Add to Home Screen → Open as Web App → Add. Each launcher has its own manifest identity and opens the requested dashboard directly. The applications use the existing LGCC-Member authentication and role checks. They require a connection, and have no service worker or offline cache for member or staff data. Native store builds and push notifications are pending.

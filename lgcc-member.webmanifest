@@ -1,0 +1,25 @@
+{
+  "id": "/installed/member",
+  "name": "LGCC Member",
+  "short_name": "LGCC Member",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#19382d",
+  "background_color": "#f7f7f1",
+  "icons": [
+    {
+      "src": "/assets/lgcc-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/lgcc-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
