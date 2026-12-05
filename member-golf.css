@@ -149,9 +149,14 @@
 .lg-score-entry strong { font-size: 14px; overflow-wrap: anywhere; }
 .lg-score-entry .lg-action { padding: 0 2px; font-size: 19px; }
 .lg-score-entry .lg-score-value {
-  font-size: 12px;
-  border-color: #d9caa6;
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #d9caa6;
+  border-radius: 9px;
   background: #fbf2dc;
+  font-size: 16px;
+  font-weight: 700;
 }
 .lg-score-entry .lg-score-entered {
   font-size: 22px;

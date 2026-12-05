@@ -141,6 +141,10 @@ export function createMemberScorecards(db, openPage, closePage) {
     let card = initialCard;
     let hole = card.current_hole;
     let players = structuredClone(card.players);
+    function prefillHole() {
+      for (const player of players) player.strokes[hole-1] ??= LGCC_PARS[hole-1];
+    }
+    prefillHole();
     const {panel,content,status,goBack} = page('Golf scorecard','← Golf history', () => history(person,golf));
     const discard = action('Exit without saving', () => history(person,golf));
     discard.hidden = true;
@@ -189,21 +193,22 @@ export function createMemberScorecards(db, openPage, closePage) {
           refreshRow();
           refreshGrid();
         };
-        const minus = action('−', () => change(Math.max(1,player.strokes[hole-1]-1)));
-        const plus = action('+', () => change(Math.min(30,player.strokes[hole-1]+1)));
-        const score = action('', () => change(par));
+        const minus = action('−', () => change(Math.max(1,(player.strokes[hole-1] ?? par)-1)));
+        const plus = action('+', () => change(Math.min(30,(player.strokes[hole-1] ?? par)+1)));
+        const score = make('output');
+        score.setAttribute('aria-label','Score for ' + player.name);
         score.classList.add('lg-score-value');
         const clear = action('×', () => change(null));
         clear.classList.add('lg-score-clear');
-        for (const [control,label] of [[minus,'Subtract stroke'],[plus,'Add stroke'],[score,'Set score to par'],[clear,'Clear score']]) {
+        for (const [control,label] of [[minus,'Subtract stroke'],[plus,'Add stroke'],[clear,'Clear score']]) {
           control.setAttribute('aria-label',label + ' for ' + player.name);
         }
         function refreshRow() {
           const stroke = player.strokes[hole-1];
-          score.textContent = stroke ?? 'Set par';
+          score.textContent = stroke ?? '—';
           score.classList.toggle('lg-score-entered',stroke != null);
-          minus.disabled = stroke == null || stroke === 1;
-          plus.disabled = stroke == null || stroke === 30;
+          minus.disabled = stroke === 1;
+          plus.disabled = stroke === 30;
           clear.disabled = stroke == null;
         }
         refreshRow();
@@ -223,6 +228,7 @@ export function createMemberScorecards(db, openPage, closePage) {
       return operation(async () => {
         await save(destination);
         hole = destination;
+        prefillHole();
         render();
       });
     }
