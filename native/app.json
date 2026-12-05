@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "LGCC Member",
+    "slug": "lgcc-member",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/club-icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.lebanongolfcountryclub.member",
+      "supportsTablet": false
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}

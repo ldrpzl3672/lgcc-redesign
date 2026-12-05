@@ -111,3 +111,11 @@ My Account and Club Information link to a dedicated Member Activity page. Active
 | LGCC Board | [Board](https://lgcc-preview.pages.dev/admin.html?department=board) |
 
 Open the appropriate URL in Safari, then choose Share → Add to Home Screen → Open as Web App → Add. Each launcher has its own manifest identity and opens the requested dashboard directly. The applications use the existing LGCC-Member authentication and role checks. They require a connection, and have no service worker or offline cache for member or staff data. Native store builds and push notifications are pending.
+
+### Native iPhone member app
+
+The `native/` directory contains the Expo React Native App Store project. The website and iPhone app use the same existing LGCC-Member project and member identity. Native sign-in requires an active linked membership before showing account data, facility status, or calendar entries. The session is stored in the iOS Keychain. Facility status and calendar read the same tables and restaurant-hours view as the website. The app refreshes when it returns to the foreground and on pull-to-refresh.
+
+Run `npm ci` from `native/` to install pinned dependencies and `npm run export:ios` to verify the iOS JavaScript bundle. A signed TestFlight build and App Store distribution require an Apple development build and signing. The current bundle ID, `com.lebanongolfcountryclub.member`, is provisional until it is registered in the club's Apple developer account. This change creates no store listing and starts no paid hosting service.
+
+Native golf, dining orders, guest registration, and event registration still need their screens. The website workflows and shared backend are already available for them to use.
