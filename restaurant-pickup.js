@@ -1,15 +1,6 @@
-export const statusLabels = {
-  placed: 'Placed',
-  preparing: 'Preparing',
-  ready: 'Ready for pickup',
-  picked_up: 'Picked up',
-  cancelled: 'Cancelled'
-};
-
+import {loadMemberPickupOrders,money,orderTime,pickupMenu,placePickupOrder,statusLabels} from './native/pickup-data.js';
+export {loadMemberPickupOrders,money,statusLabels};
 export const activeStatuses = ['placed', 'preparing', 'ready'];
-export const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-export const money = cents => currency.format(cents / 100);
-const orderTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Chicago' });
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -27,11 +18,6 @@ function button(label, action) {
 function value({ data, error }) {
   if (error) throw error;
   return data;
-}
-
-export async function loadMemberPickupOrders(db, personId) {
-  return value(await db.from('restaurant_pickup_orders').select('items,total_cents,status,created_at')
-    .eq('person_id',personId).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(25));
 }
 
 function orderCard(order, staff = false) {
@@ -75,12 +61,8 @@ export function connectMemberDining(db, openPage, closePage, clubDate) {
           if (!person?.membership_id || !person.active || !person.account_eligible || person.account_status !== 'active'
             || !value(await db.from('memberships').select('id').eq('id', person.membership_id).eq('active',true).maybeSingle())) person = null;
         }
-        const [specials, menu, open] = (await Promise.all([
-          db.from('restaurant_specials').select('title,description,price').eq('published',true).eq('special_date',clubDate()),
-          db.from('restaurant_menu').select('id,name,category,description,price,available').eq('published',true).order('category').order('name'),
-          db.from('restaurant_schedule_status').select('status').maybeSingle()
-        ])).map(value);
-        orderingOpen = open?.status === 'open';
+        const {specials,menu,open} = await pickupMenu(db,clubDate());
+        orderingOpen = open;
         status.textContent = requestSent
           ? 'The previous order is awaiting confirmation. Check My orders or retry the same order.'
           : orderingOpen ? '' : 'Pickup ordering is closed.';
@@ -161,7 +143,7 @@ export function connectMemberDining(db, openPage, closePage, clubDate) {
         request ??= crypto.randomUUID();
         requestSent = true;
         try {
-          value(await db.rpc('place_restaurant_pickup', { p_request: request, p_items: [...cart.values()] }));
+          await placePickupOrder(db,request,[...cart.values()]);
           cart.clear();
           request = null;
           requestSent = false;
