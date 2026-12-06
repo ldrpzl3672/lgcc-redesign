@@ -172,7 +172,8 @@ Codemagic configuration follows [App Store Connect publishing](https://docs.code
 
 The LGCC development preview root serves the public club homepage. It uses the
 existing seasonal clubhouse artwork and contains club, dining and visitor
-information. Member Login opens /members and the existing account flow.
+information. Explore Membership opens /membership for Full, Social, and Dining
+options. Member Login opens /members and the existing account flow.
 The root forwards Supabase email callbacks to /members so previously issued
 links and native redirect settings continue to work. The public page has no
 Supabase client or member data. Add club and LGA social links once their official

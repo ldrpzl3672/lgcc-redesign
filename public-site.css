@@ -107,9 +107,12 @@ footer a { color: var(--gold); }
   .footer-layout { grid-template-columns: 1fr auto; }
 }
 
-.membership-options { margin-block: 1.5rem 0; }
-.membership-options p { margin-block: .5rem; }
+.membership-header { grid-template-columns: minmax(0, 1fr) auto; padding-block: .75rem; }
+.membership-page { padding-block: .75rem 2.5rem; }
+.membership-page h1 { margin: .5rem 0; font-size: clamp(2.35rem, 6vw, 4rem); }
+.membership-page .features { padding-block: 0; }
+.membership-page section p + p { margin-top: .45rem; }
 
 @media (min-width: 720px) {
-  .membership-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
