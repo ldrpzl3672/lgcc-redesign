@@ -3,7 +3,7 @@
   "name": "LGCC Member",
   "short_name": "LGCC Member",
   "lang": "en-US",
-  "start_url": "/",
+  "start_url": "/members",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#19382d",

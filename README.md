@@ -167,3 +167,14 @@ Codemagic has two manually started workflows on the development branch. **LGCC i
 The workflow pins the Expo 56 native template, uses the generated `LGCCMember` scheme, and assigns the Codemagic project build number. Set `LGCC_IOS_BUILD_NUMBER` in Codemagic if Apple already has a higher build for this app version. For a build smoke test on the iPhone, start with login, verify the linked member profile, then open Golf, Dining, Calendar and Notifications. Check signup/recovery email handoff and use the preview test data for orders and registrations.
 
 Codemagic configuration follows [App Store Connect publishing](https://docs.codemagic.io/yaml-publishing/app-store-connect/) and its [React Native signing documentation](https://docs.codemagic.io/yaml-basic-configuration/building-a-react-native-app/).
+
+### Public website and member portal
+
+The LGCC development preview root serves the public club homepage. It uses the
+existing seasonal clubhouse artwork and contains club, dining and visitor
+information. Member Login opens /members and the existing account flow.
+The root forwards Supabase email callbacks to /members so previously issued
+links and native redirect settings continue to work. The public page has no
+Supabase client or member data. Add club and LGA social links once their official
+account URLs are confirmed. Restaurant menu and hours link to Sammy’s official
+location page.
