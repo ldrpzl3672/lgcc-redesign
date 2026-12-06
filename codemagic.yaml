@@ -1,0 +1,57 @@
+workflows:
+  lgcc-ios-archive: &lgcc-ios-archive
+    name: LGCC iPhone signed archive
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment: &lgcc-ios-environment
+      node: '24'
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.lebanongolfcountryclub.member
+    scripts:
+      - name: Install and check the Expo project
+        script: |
+          set -eu
+          cd native
+          npm ci --no-audit --no-fund
+          npx expo install --check
+      - name: Generate the iOS project
+        script: |
+          set -eu
+          cd native
+          node scripts/set-ios-build-number.mjs
+          npm run prebuild:ios
+          test -f ios/LGCCMember.xcodeproj/project.pbxproj
+          test -f ios/LGCCMember.xcodeproj/xcshareddata/xcschemes/LGCCMember.xcscheme
+          pod install --project-directory=ios
+      - name: Build the signed IPA
+        script: |
+          set -eu
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcode-project use-profiles --project "$CM_BUILD_DIR/native/ios/LGCCMember.xcodeproj"
+          xcode-project build-ipa \
+            --workspace "$CM_BUILD_DIR/native/ios/LGCCMember.xcworkspace" \
+            --scheme LGCCMember \
+            --config Release \
+            --ipa-directory "$CM_BUILD_DIR/native/build/ipa"
+    artifacts:
+      - native/build/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+  lgcc-ios-testflight:
+    <<: *lgcc-ios-archive
+    name: LGCC iPhone TestFlight upload
+    environment:
+      <<: *lgcc-ios-environment
+      groups:
+        - lgcc_app_store_credentials
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: false
+        submit_to_app_store: false

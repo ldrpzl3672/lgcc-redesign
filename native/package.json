@@ -6,7 +6,8 @@
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
-    "export:ios": "expo export --platform ios"
+    "export:ios": "expo export --platform ios",
+    "prebuild:ios": "expo prebuild --platform ios --no-install --template expo-template-bare-minimum@56.0.38"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

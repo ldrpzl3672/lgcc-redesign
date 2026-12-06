@@ -8,8 +8,11 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.lebanongolfcountryclub.member",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "buildNumber": "1"
     },
-    "plugins": ["expo-secure-store"]
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }

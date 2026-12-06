@@ -155,3 +155,15 @@ Administration → Membership → Import roster CSV offers a template and a prev
 Administration → Restaurant → Menu Management → Import menu CSV offers a template containing name, category, price and optional description. Use an existing category and a decimal price. The preview keeps exact matches and flags duplicate names, unknown categories and conflicting existing prices or descriptions. New items are added unpublished, so staff review and publish them through Menu Management. Both import tests used rollback-only records.
 
 Pro Shop → Currently on Course opens the active check-ins for the current club date. It groups players with a playing-group ID, includes checked-in guests, shows physical cart totals, and updates every 15 seconds while the roster is visible and idle. Daily Golf Sign-in still provides date selection and finished-round history.
+
+### First LGCC TestFlight build
+
+Codemagic has two manually started workflows on the development branch. **LGCC iPhone signed archive** builds a signed IPA for inspection. **LGCC iPhone TestFlight upload** builds and uploads to App Store Connect after its credentials are configured. The upload workflow leaves beta review and App Store submission disabled.
+
+1. Create or confirm the LGCC Member App Store Connect record using the registered bundle ID. The current project expects `com.lebanongolfcountryclub.member`. If Apple already has a different LGCC identifier, update both Expo and Codemagic before signing.
+2. In a separate LGCC Codemagic app, select the `lgcc-preview` branch and configure matching App Store signing files. For upload, configure the `lgcc_app_store_credentials` group with `APP_STORE_CONNECT_PRIVATE_KEY`, `APP_STORE_CONNECT_KEY_IDENTIFIER`, and `APP_STORE_CONNECT_ISSUER_ID`. Keep credentials in Codemagic, outside the repository.
+3. Start the TestFlight upload workflow when ready. After Apple processes the build, choose the internal tester group in App Store Connect. This build uses the LGCC preview backend and its removable test data.
+
+The workflow pins the Expo 56 native template, uses the generated `LGCCMember` scheme, and assigns the Codemagic project build number. Set `LGCC_IOS_BUILD_NUMBER` in Codemagic if Apple already has a higher build for this app version. For a build smoke test on the iPhone, start with login, verify the linked member profile, then open Golf, Dining, Calendar and Notifications. Check signup/recovery email handoff and use the preview test data for orders and registrations.
+
+Codemagic configuration follows [App Store Connect publishing](https://docs.codemagic.io/yaml-publishing/app-store-connect/) and its [React Native signing documentation](https://docs.codemagic.io/yaml-basic-configuration/building-a-react-native-app/).
