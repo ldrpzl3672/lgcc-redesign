@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Text,View} from 'react-native';
+import {Linking,Text,View} from 'react-native';
 import {club} from './club-api';
 import {inboxAreas,inboxDate,markInboxRead,memberInbox} from './inbox-data';
 import {MemberButton,MemberCard,MemberHeader,memberStyles as s} from './MemberControls';
@@ -26,7 +26,9 @@ export default function InboxScreen({profile,onBack,onOpen}) {
       <Text style={s.detail}>{inboxDate.format(new Date(row.created_at))} CT{row.read_at?'':' · New'}</Text>
       {!!row.message&&<Text style={s.detail}>{row.message}</Text>}
       <View style={s.row}>
-        <MemberButton label={inboxAreas[row.kind]+' ›'} onPress={()=>onOpen(row.kind)} disabled={busy} />
+        {row.kind==='golf_score' && row.source_id
+          ? <MemberButton label="View scorecard ›" onPress={()=>Linking.openURL('https://lgcc-preview.pages.dev/members?scorecard='+encodeURIComponent(row.source_id))} disabled={busy} />
+          : <MemberButton label={inboxAreas[row.kind]+' ›'} onPress={()=>onOpen(row.kind)} disabled={busy} />}
         {!row.read_at&&<MemberButton label="Mark read" onPress={()=>read(row.id)} disabled={busy} outline />}
       </View>
     </MemberCard>)}
