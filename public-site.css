@@ -146,3 +146,8 @@ footer a { color: var(--gold); }
     aspect-ratio: 2 / 1;
   }
 }
+
+@media (max-width: 719px) {
+  .site-header .header-layout { padding-block: .35rem; }
+  .site-header .brand img { width: 52px; height: 52px; }
+}
