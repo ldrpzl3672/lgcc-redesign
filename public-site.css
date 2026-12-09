@@ -31,21 +31,8 @@ h3 { font-size: 1.15rem; margin: 0; }
 }
 .skip-link:focus { transform: none; }
 
-.site-header, footer { background: var(--green); color: white; }
-.header-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .2rem .65rem;
-  align-items: center;
-  padding-block: .75rem .2rem;
-}
-.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; }
-.brand img { border-radius: .5rem; }
-.brand strong { display: block; font: bold 1.55rem Georgia, serif; }
-.brand small { display: block; font-size: .68rem; line-height: 1.25; }
-nav { grid-row: 2; grid-column: 1 / -1; display: flex; gap: clamp(.8rem, 5vw, 2rem); }
-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-size: .9rem; }
-nav a:hover, .text-link:hover { text-decoration: underline; }
+footer { background: var(--green); color: white; }
+.text-link:hover { text-decoration: underline; }
 .button {
   display: inline-flex;
   align-items: center;
@@ -60,8 +47,6 @@ nav a:hover, .text-link:hover { text-decoration: underline; }
   color: var(--green);
 }
 .button:hover { background: #f6e4b9; }
-.login { grid-row: 1; grid-column: 2; border-color: #ffffff80; color: white; background: transparent; white-space: nowrap; }
-.login:hover { background: #ffffff18; }
 
 .hero {
   position: relative;
@@ -98,8 +83,6 @@ footer a { color: var(--gold); }
 
 @media (min-width: 720px) {
   .wrap { width: min(1120px, calc(100% - 4rem)); }
-  .header-layout { grid-template-columns: 1fr auto auto; gap: 1.75rem; padding-block: .75rem; }
-  .login, nav { grid-row: auto; grid-column: auto; }
   .hero-copy { padding-bottom: 3rem; }
   .features, .community-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .features { gap: 1.5rem; padding-block: 1.5rem 2.25rem; }
@@ -107,7 +90,6 @@ footer a { color: var(--gold); }
   .footer-layout { grid-template-columns: 1fr auto; }
 }
 
-.membership-header { grid-template-columns: minmax(0, 1fr) auto; padding-block: .75rem; }
 .membership-page { padding-block: .75rem 2.5rem; }
 .membership-page h1 { margin: .5rem 0; font-size: clamp(2.35rem, 6vw, 4rem); }
 .membership-grid {
@@ -147,7 +129,3 @@ footer a { color: var(--gold); }
   }
 }
 
-@media (max-width: 719px) {
-  .site-header .header-layout { padding-block: .35rem; }
-  .site-header .brand img { width: 52px; height: 52px; }
-}
