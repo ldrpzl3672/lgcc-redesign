@@ -31,7 +31,7 @@ h3 { font-size: 1.15rem; margin: 0; }
 }
 .skip-link:focus { transform: none; }
 
-footer { background: var(--green); color: white; }
+footer { padding-block: 0 2rem; }
 .text-link:hover { text-decoration: underline; }
 .button {
   display: inline-flex;
@@ -65,17 +65,16 @@ footer { background: var(--green); color: white; }
 .hero p { max-width: 34ch; }
 .eyebrow { color: var(--gold); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
 
-.features { display: grid; padding-block: 1rem 1.5rem; }
-.features section { padding-block: 1.35rem; border-bottom: 1px solid var(--line); }
+.features { display: grid; gap: 1rem; padding-block: 1rem 1.5rem; }
 .features p { margin: 0; }
 .text-link, .community a, footer a { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; }
 .text-link { font-weight: 700; }
 .community { padding: clamp(1rem, 4vw, 2.25rem); margin-bottom: 2rem; border-radius: .8rem; background: #ede9dd; }
 .community-grid { display: grid; gap: .75rem; }
-.community-grid > div { padding-top: .7rem; border-top: 1px solid #d3cdbd; }
-.social-links { display: flex; gap: 1rem; }
+.community-grid > div { min-width: 0; }
+.social-links { display: flex; flex-wrap: wrap; column-gap: 1rem; }
 
-.footer-layout { display: grid; gap: 1rem; padding-block: 2rem; }
+.footer-layout { display: grid; gap: 1rem; }
 footer address { font-style: normal; line-height: 1.55; }
 footer p { margin: 0; }
 footer p a { margin-left: .25rem; }
@@ -98,13 +97,6 @@ footer a { color: var(--gold); }
   margin-block: 1.5rem;
 }
 
-.membership-card {
-  padding: clamp(1rem, 2vw, 1.5rem);
-  border: 1px solid var(--line);
-  border-top: 3px solid #b59650;
-  border-radius: .75rem;
-  background: #fffdf7;
-}
 
 .membership-card h2 { font-size: clamp(1.4rem, 2vw, 1.75rem); }
 .membership-card p { margin: 0; }
