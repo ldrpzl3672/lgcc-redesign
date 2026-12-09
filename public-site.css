@@ -124,8 +124,8 @@ footer a { font-weight: 700; }
 
 /* Use one surface for the public cards, including social and visitor information. */
 body .lgcc-card {
-  --lgcc-card-background: linear-gradient(145deg, #e7eee2, #dbe7d8);
-  --lgcc-card-border: #b6c7b5;
+  --lgcc-card-background: var(--gold);
+  --lgcc-card-border: #cbb474;
   border-top: 3px solid #a88b45;
   box-shadow: 0 5px 15px #18382d12;
 }
@@ -139,7 +139,7 @@ body .lgcc-card {
 .community > h2::after {
   content: "";
   flex: 1;
-  border-top: 1px solid #b6c7b5;
+  border-top: 1px solid #cbb474;
 }
 
 .home-features > section {
@@ -162,3 +162,11 @@ body .lgcc-card {
   .community { margin-bottom: 2rem; }
   .footer-layout { align-items: center; }
 }
+
+body .footer-layout.lgcc-card {
+  --lgcc-card-background: var(--green);
+  --lgcc-card-border: #355448;
+  border-top-color: #355448;
+  color: white;
+}
+.footer-layout a { color: var(--gold); }
