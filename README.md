@@ -179,3 +179,10 @@ links and native redirect settings continue to work. The public page has no
 Supabase client or member data. Add club and LGA social links once their official
 account URLs are confirmed. Restaurant menu and hours link to Sammy’s official
 location page.
+
+### Content cards
+
+Use cards for distinct content sections across the public site, member portal,
+and administration. Reuse `lgcc-cards.css` for the shared card shape and border.
+Keep the member interface light and administration dark. Use grids that stack
+on narrow screens and keep related content and actions within the same card.
