@@ -1,0 +1,10 @@
+/* iPhone Safari can zoom when a focused form control uses smaller text. */
+@media (any-pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable="false"]) {
+    /* Override component and inline font sizes, including dynamically rendered forms. */
+    font-size: max(16px, 1em) !important;
+  }
+}
