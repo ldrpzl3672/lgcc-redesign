@@ -146,7 +146,11 @@ export function connectMemberActivity(db, openPage, closePage) {
             card.append(element('h3',row.title),element('p',inboxDate.format(new Date(row.created_at))+' CT'+(row.read_at?'':' · New')));
             if(row.message)card.append(element('p',row.message));
             const actions=element('div',null,'lg-inbox-actions');
-            actions.append(button(inboxAreas[row.kind]+' ›',()=>{
+            if (row.kind === 'golf_score' && row.source_id) {
+              const link = element('a','View your scorecard ›','lg-action lg-primary');
+              link.href = './members?scorecard=' + encodeURIComponent(row.source_id);
+              actions.append(link);
+            } else if (inboxAreas[row.kind]) actions.append(button(inboxAreas[row.kind]+' ›',()=>{
               closePage(page);
               if(row.kind==='calendar')calendar.click();
               else document.querySelector('[data-page="'+inboxAreas[row.kind]+'"]').click();
