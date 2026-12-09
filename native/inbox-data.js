@@ -7,7 +7,7 @@ function value({data,error}) {
 }
 
 export async function memberInbox(db,personId) {
-  return value(await db.from('member_inbox').select('id,kind,title,message,created_at,read_at')
+  return value(await db.from('member_inbox').select('id,kind,title,message,created_at,read_at,source_id')
     .eq('person_id',personId).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(40));
 }
 
