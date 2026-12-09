@@ -59,7 +59,7 @@ export function createMemberScorecards(db, openPage, closePage) {
           status.textContent = 'Loading scorecard…';
           try {
             const card = result(await db.from('member_golf_scorecards').select('*').eq('id',row.id).single());
-            if (card.submitted) review(person,golf,card,true);
+            if (card.submitted) review(person,golf,card);
             else play(person,golf,card);
           } catch (error) { status.textContent = error.message; }
         });
@@ -75,7 +75,7 @@ export function createMemberScorecards(db, openPage, closePage) {
     } catch (error) { status.textContent = error.message; }
   }
 
-  function setup(person,golf) {
+  function setup(person,golf,round) {
     const {content,status,goBack} = page('New golf scorecard','← Golf',golf);
     const layout = make('label','Round length');
     const holes = make('select');
@@ -86,7 +86,8 @@ export function createMemberScorecards(db, openPage, closePage) {
     setupCard.className = 'lg-score-surface';
     const group = make('p',[person.first_name,person.last_name].filter(Boolean).join(' '));
     group.className = 'lg-setup-player';
-    setupCard.append(layout,make('h3','Players'),group);
+    setupCard.append(layout,make('h3','Players'));
+    if (!round) setupCard.append(group);
     content.append(setupCard);
     const names = make('div');
     names.className = 'lg-player-names';
@@ -102,7 +103,19 @@ export function createMemberScorecards(db, openPage, closePage) {
       names.append(label);
       add.disabled = inputs.length >= 4;
     });
-    setupCard.append(names,add);
+    setupCard.append(names);
+    if (round) {
+      for (const player of round.players) {
+        const label = make('label');
+        const check = make('input');
+        check.type = 'checkbox';
+        check.value = player.id;
+        check.checked = true;
+        check.style.cssText = 'display:inline-block;width:auto;margin:0 .4rem 0 0';
+        label.append(check, document.createTextNode(' ' + player.name));
+        names.append(label);
+      }
+    } else setupCard.append(add);
     let id;
     const start = action('Start scorecard', async () => {
       const players = [[person.first_name,person.last_name].filter(Boolean).join(' '), ...inputs.map(input => input.value)]
@@ -110,7 +123,15 @@ export function createMemberScorecards(db, openPage, closePage) {
       start.disabled = goBack.disabled = true;
       try {
         id ??= crypto.randomUUID();
-        await startCard(person,golf,Number(holes.value),players,id);
+        if (round) {
+          const selected = [...names.querySelectorAll(':checked')].map(input => input.value);
+          if (!selected.length) throw new Error('Select at least one player to score.');
+          const card = result(await db.rpc('start_group_golf_scorecard',{
+            p_group: round.id, p_checkins: selected, p_holes: Number(holes.value), p_card: id,
+          }));
+          if (card.submitted) review(person,golf,card);
+          else play(person,golf,card);
+        } else await startCard(person,golf,Number(holes.value),players,id);
       } catch (error) {
         status.textContent = error.message;
         start.disabled = goBack.disabled = false;
@@ -247,10 +268,10 @@ export function createMemberScorecards(db, openPage, closePage) {
     render();
   }
 
-  function review(person,golf,card,personal=false) {
+  function review(person,golf,card) {
     const {content,status,goBack} = page(card.submitted ? 'Completed scorecard' : 'Verify round','← Golf history', () => history(person,golf));
     if (card.parent_id) content.append(make('p','Extra holes'));
-    content.append(scoreTable(personal ? card.players.slice(0,1) : card.players,card.holes));
+    content.append(scoreTable(card.players,card.holes));
     const played = card.players[0].strokes.filter(score => score != null).length;
     content.append(make('p',played + ' of ' + card.holes + ' holes scored'));
     if (card.submitted) {
@@ -294,7 +315,30 @@ export function createMemberScorecards(db, openPage, closePage) {
     return row;
   }
 
-  return {history,setup};
+  async function sharedScore(id, back) {
+    const {content,status} = page('Your shared scorecard','← Notifications',back);
+    const display = make('div');
+    const refresh = action('Refresh scores', load);
+    content.append(display,refresh);
+    await load();
+
+    async function load() {
+      refresh.disabled = true;
+      status.textContent = 'Loading scores…';
+      try {
+        const score = result(await db.rpc('read_shared_golf_score',{p_card:id}));
+        if (!score) throw new Error('This scorecard is unavailable for your account.');
+        status.textContent = score.submitted ? 'Completed round' : 'Round in progress';
+        display.replaceChildren(scoreTable([score.player],score.holes));
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        refresh.disabled = false;
+      }
+    }
+  }
+
+  return {history,setup,sharedScore};
 }
 
 function scoreTable(players,holes,currentHole=null) {
