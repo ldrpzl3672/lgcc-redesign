@@ -1,0 +1,35 @@
+/* Use a card for each distinct content section. */
+.lgcc-card,
+.lgcc-member-cards :is(.tile, .panel, .member-full-page),
+.lgcc-admin-cards :is(#auth, #staff-signup, .admin-banner, #departmentHeader, #controls > section) {
+  border: 1px solid var(--lgcc-card-border, #dcd7c8);
+  border-radius: .875rem;
+  background: var(--lgcc-card-background, #fffdf7);
+}
+
+.lgcc-card { padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; }
+.lgcc-card--accent { border-top: 3px solid #b59650; }
+.lgcc-card--dark {
+  --lgcc-card-background: #18382d;
+  --lgcc-card-border: #355448;
+  color: white;
+}
+.lgcc-card--hero {
+  padding: 0;
+  overflow: hidden;
+  --lgcc-card-background: #18382d;
+  --lgcc-card-border: #355448;
+}
+
+.lgcc-member-cards {
+  --lgcc-card-background: #fff;
+  --lgcc-card-border: #dce3db;
+}
+.lgcc-member-cards main > .panel + .panel { margin-top: 12px; }
+.lgcc-member-cards .member-full-page[hidden] { display: none; }
+
+.lgcc-admin-cards {
+  --lgcc-card-background: #1b1e1c;
+  --lgcc-card-border: #414a43;
+}
+.lgcc-admin-cards #departmentHeader:not([hidden]) { padding: 12px; margin-bottom: 12px; }
