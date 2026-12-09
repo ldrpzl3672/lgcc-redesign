@@ -14,12 +14,6 @@
   --lgcc-card-border: #355448;
   color: white;
 }
-.lgcc-card--hero {
-  padding: 0;
-  overflow: hidden;
-  --lgcc-card-background: #18382d;
-  --lgcc-card-border: #355448;
-}
 
 .lgcc-member-cards {
   --lgcc-card-background: #fff;
