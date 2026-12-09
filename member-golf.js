@@ -1,4 +1,4 @@
-import { approvedGolfGuests, managePlayingGroup } from './native/golf-data.js';
+import { buildGroupSignIn } from './golf-group-checkin.js';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
 import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
@@ -8,6 +8,8 @@ export function connectMemberGolf(db, openPage, closePage) {
   for (const name of ['Golf', 'Guests', 'LGA']) {
     document.querySelector('[data-page="' + name + '"]').onclick = () => show(name);
   }
+
+  return {sharedScore: scorecards.sharedScore};
 
   async function show(name) {
     const page = document.createElement('section');
@@ -78,13 +80,13 @@ export function connectMemberGolf(db, openPage, closePage) {
       const rows = result(await db.from('golf_checkins').select('id,cart_type,created_at,ended_at')
         .eq('person_id', person.id).eq('played_on', today).order('created_at', { ascending: false }));
       const current = rows.find(row => !row.ended_at);
-      content.innerHTML = current
-        ? '<form><p data-travel></p><button type="submit">Finish round / leave course</button></form>'
-        : '<form><label>How are you playing?<select name="travel"></select></label><button type="submit">Finish Golf Sign-In</button></form>';
-      const form = content.querySelector('form');
+      content.replaceChildren();
       if (current) {
         status.textContent = 'Currently playing';
-        content.querySelector('[data-travel]').textContent = travelModes[current.cart_type];
+        const form = document.createElement('form');
+        form.innerHTML = '<p data-travel></p><button type="submit">Finish round / leave course</button>';
+        form.querySelector('[data-travel]').textContent = travelModes[current.cart_type];
+        content.append(form);
         submit(form, async () => {
           result(await db.from('golf_checkins').update({ ended_at: new Date().toISOString() })
             .eq('id', current.id).is('ended_at', null));
@@ -93,25 +95,17 @@ export function connectMemberGolf(db, openPage, closePage) {
         const course = result(await db.from('facility_status').select('status,weather_delays').eq('facility','course').maybeSingle());
         const open = ['open', 'holes_closed'].includes(course?.status) && !course.weather_delays?.length;
         status.textContent = open ? '' : 'Golf sign-in is available when the course is open.';
-        form.hidden = !open;
-        for (const [value, label] of Object.entries(travelModes)) form.elements.travel.add(new Option(label, value));
-        submit(form, async () => {
-          const id = crypto.randomUUID();
-          const travel = form.elements.travel.value;
-          const response = await db.from('golf_checkins').insert({ id, person_id: person.id, cart_type: travel, cart_id: travel === 'walking' ? null : id });
-          if (response.error?.code !== '23505') result(response);
-        }, async () => {
-          await golf();
-          promptScore();
-        });
+        if (open) {
+          content.append(buildGroupSignIn(db, {
+            host: {id: person.id, name: person.first_name + ' ' + person.last_name},
+            onDone: async group => {
+              await golf();
+              promptScore(group);
+            },
+          }));
+        }
       }
       const finished = rows.filter(row => row.ended_at).length;
-      const groupButton = document.createElement('button');
-      groupButton.type = 'button';
-      groupButton.textContent = 'Playing group →';
-      groupButton.className = 'golf-history-link';
-      groupButton.onclick = () => playingGroup(!!current);
-      content.append(groupButton);
       const historyButton = document.createElement('button');
       historyButton.type = 'button';
       historyButton.textContent = 'Scorecards & Golf History →';
@@ -125,66 +119,7 @@ export function connectMemberGolf(db, openPage, closePage) {
       }
     }
 
-    async function playingGroup(active) {
-      const panel=document.createElement('section');
-      panel.className='member-account lg-scorecard';
-      panel.innerHTML='<div class="lg-golf-hero"><button class="lg-action lg-back" type="button" data-back>← Golf</button><h2>Playing group</h2></div><div class="lg-score-content"><p role="status"></p><div data-group></div></div>';
-      panel.querySelector('[data-back]').onclick=()=>show('Golf');
-      const region=panel.querySelector('[data-group]');
-      const feedback=panel.querySelector('[role=status]');
-      openPage(panel);
-      const addText=text=>{
-        const line=document.createElement('p');
-        line.textContent=text;
-        region.append(line);
-      };
-      const addButton=(label,work)=>{
-        const button=document.createElement('button');
-        button.type='button';
-        button.className='lg-action';
-        button.textContent=label;
-        button.onclick=work;
-        region.append(button);
-        return button;
-      };
-      async function act(action,value=null,travel=null) {
-        const controls=[...region.querySelectorAll('button,input,select')];
-        controls.forEach(control=>{control.disabled=true;});
-        feedback.textContent='Loading…';
-        try {
-          const group=await managePlayingGroup(db,action,value,travel);
-          region.replaceChildren();
-          feedback.textContent='';
-          if(group){
-            addText('Join code '+group.code);
-            addText('Share this code with members joining your group.');
-            for(const player of group.players)addText(player.name+(player.guest?' · Guest':'')+' · '+travelModes[player.travel]);
-            if(group.host){
-              for(const request of await approvedGolfGuests(db,person.id)){
-                const names=request.group_guest_names??request.guest_names;
-                if(!names.length)continue;
-                addText('Approved guests: '+names.join(', '));
-                addButton('Check in walking',()=>act('guests',request.id,'walking'));
-                if(names.length===1)addButton('Share my cart',()=>act('guests',request.id,'share'));
-              }
-            }
-          } else if(active) addButton('Start playing group',()=>act('start'));
-          else{
-            const form=document.createElement('form');
-            form.className='lg-score-surface';
-            form.innerHTML='<label>Join code<input name="code" autocomplete="off" autocapitalize="characters" required minlength="10" maxlength="10"></label><label>Travel<select name="travel"></select></label><button type="submit" class="lg-action lg-primary">Join group and sign in</button>';
-            for(const [id,label] of Object.entries({...travelModes,share:'Share a cart'}))form.elements.travel.add(new Option(label,id));
-            form.onsubmit=event=>{event.preventDefault();act('join',form.elements.code.value,form.elements.travel.value);};
-            region.append(form);
-          }
-          addButton('Refresh group',()=>act('read'));
-        } catch(error){feedback.textContent=error.message||'Unable to load the playing group.';}
-        finally{controls.forEach(control=>{control.disabled=false;});}
-      }
-      await act('read');
-    }
-
-    function promptScore() {
+    function promptScore(group) {
       if (!page.isConnected) return;
       const prompt = document.createElement('section');
       prompt.className = 'account-panel';
@@ -192,7 +127,7 @@ export function connectMemberGolf(db, openPage, closePage) {
       heading.textContent = 'Keep score?';
       const start = document.createElement('button');
       start.textContent = 'Start scorecard';
-      start.onclick = () => scorecards.setup(person, () => show('Golf'));
+      start.onclick = () => scorecards.setup(person, () => show('Golf'), group);
       const skip = document.createElement('button');
       skip.textContent = 'Skip';
       skip.onclick = () => prompt.remove();
