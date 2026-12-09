@@ -186,3 +186,11 @@ Use cards for distinct content sections across the public site, member portal,
 and administration. Reuse `lgcc-cards.css` for the shared card shape and border.
 Keep the member interface light and administration dark. Use grids that stack
 on narrow screens and keep related content and actions within the same card. Keep hero images in their own layout, outside the card system.
+
+### Golf group sign-in and shared scoring
+
+Use Golf or Pro Shop → Currently on Course → Sign in players to check in a
+solo player or group in one save. Each row records its travel mode or the
+specific cart it shares. Add only approved guests for the group's host and
+play date. Scorekeepers can select players from the check-in roster. Signed-in
+members receive a notification linking to their own read-only scorecard.
