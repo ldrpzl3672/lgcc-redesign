@@ -126,9 +126,11 @@ export function createMemberScorecards(db, openPage, closePage) {
         if (round) {
           const selected = [...names.querySelectorAll(':checked')].map(input => input.value);
           if (!selected.length) throw new Error('Select at least one player to score.');
-          const card = result(await db.rpc('start_group_golf_scorecard',{
+          const created = result(await db.rpc('start_group_golf_scorecard',{
             p_group: round.id, p_checkins: selected, p_holes: Number(holes.value), p_card: id,
           }));
+          const card = Array.isArray(created) ? created[0] : created;
+          if (!card) throw new Error('Could not open the scorecard. Please try again.');
           if (card.submitted) review(person,golf,card);
           else play(person,golf,card);
         } else await startCard(person,golf,Number(holes.value),players,id);
