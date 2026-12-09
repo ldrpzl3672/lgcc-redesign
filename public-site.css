@@ -116,3 +116,21 @@ footer a { color: var(--gold); }
 @media (min-width: 720px) {
   .home-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Keep the complete seasonal photo visible on wide screens. */
+@media (min-width: 1200px) {
+  .hero {
+    width: min(100%, 1280px);
+    margin-inline: auto;
+    min-height: 0;
+  }
+
+  .hero img {
+    position: static;
+    display: block;
+    height: auto;
+    grid-area: 1 / 1;
+  }
+
+  .hero-copy { grid-area: 1 / 1; }
+}
