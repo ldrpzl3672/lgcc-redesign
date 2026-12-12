@@ -59,7 +59,7 @@ Popups may display notifications and simple checkbox-only inputs, with action/di
 
 Use the `lgcc-preview` branch, the [Cloudflare preview](https://lgcc-preview.pages.dev), and the LGCC-Member Supabase project (`tyulvbgkxnhqqljpwhjk`). Keep production and Par3-Golf separate. The preview reads the same account, calendar and operational tables from both member and staff screens. The latest interaction policy also permits simple confirmation popups without keyboard input.
 
-Staff and Board members can reopen their assigned administration areas from **My Account → Switch to administration**. The admin header’s **Member Website** link returns to the signed-in member homepage.
+Signed-in members open **My Account** using the profile icon on the member homepage hero. The member header shows **Admin** for staff and Board accounts or **Log Out** for other members. The admin header’s **Member Website** link returns to the signed-in member homepage.
 
 ### Golf operations and member LGA
 
