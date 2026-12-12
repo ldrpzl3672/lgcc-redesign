@@ -22,7 +22,8 @@ function button(label, action, variant = '') {
 export function connectMemberActivity(db, openPage, closePage) {
   const login = document.querySelector('#login');
   const calendar = document.querySelector('#monthOpen');
-  document.querySelector('[data-page="Club information"]').onclick = clubInformation;
+  const clubInfo = document.querySelector('[data-page="Club information"]');
+  if (clubInfo) clubInfo.onclick = clubInformation;
 
   function newPage(title, label, back) {
     const page = element('section', null, 'member-account lg-scorecard lg-member-info');
