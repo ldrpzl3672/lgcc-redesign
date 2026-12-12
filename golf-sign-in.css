@@ -125,3 +125,22 @@
 .golf-sign-in .golf-ready { width: 100%; min-height: 48px; font-size: 1rem; font-weight: 750; }
 .golf-fee-note { padding: .7rem; border-left: 3px solid #ad8731; background: #f8edcf; color: #3b2e14; }
 .golf-sign-in [role="status"]:empty { display: none; }
+
+.golf-check-in-page .golf-round-card {
+  display: grid;
+  gap: .65rem;
+  padding: 1rem;
+  background: #faf4e6;
+  border: 1px solid #d8cdb5;
+}
+.golf-round-card h3 { margin: 0; }
+.golf-round-card [data-travel] { color: #385347; }
+.golf-round-card > button { width: 100%; }
+.golf-round-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .5rem; }
+.golf-check-in-page .golf-round-link {
+  width: 100%;
+  text-align: left;
+  padding: .65rem .9rem;
+  border-radius: .7rem;
+  border-color: #d8cdb5;
+}
