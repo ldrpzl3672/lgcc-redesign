@@ -76,17 +76,36 @@ export function createMemberScorecards(db, openPage, closePage) {
   }
 
   function setup(person,golf,round) {
-    const {content,status,goBack} = page('New golf scorecard','← Golf',golf);
-    const layout = make('label','Round length');
-    const holes = make('select');
-    holes.add(new Option('18 holes','18'));
-    holes.add(new Option('9 holes','9'));
-    layout.append(holes);
+    const when = new Intl.DateTimeFormat('en-US',{
+      timeZone:'America/Chicago', dateStyle:'medium', timeStyle:'short',
+    }).format(new Date());
+    const {panel,content,status,goBack} = page(when,'← Golf',golf);
+    panel.classList.add('lg-score-setup');
+
+    const lengthCard = make('fieldset');
+    lengthCard.className = 'lg-score-surface lg-setup-length';
+    lengthCard.append(make('legend','Round length'));
+    const options = make('div');
+    options.className = 'lg-round-length-options';
+    for (const count of [9,18]) {
+      const label = make('label');
+      label.className = 'lg-selection-card';
+      const radio = make('input');
+      radio.type = 'radio';
+      radio.name = 'round-length';
+      radio.value = count;
+      radio.checked = count === 18;
+      label.append(radio,make('span',count + ' holes'));
+      options.append(label);
+    }
+    lengthCard.append(options);
+    content.append(lengthCard);
+
     const setupCard = make('section');
-    setupCard.className = 'lg-score-surface';
+    setupCard.className = 'lg-score-surface lg-setup-players';
     const group = make('p',[person.first_name,person.last_name].filter(Boolean).join(' '));
     group.className = 'lg-setup-player';
-    setupCard.append(layout,make('h3','Players'));
+    setupCard.append(make('h3','Players'));
     if (!round) setupCard.append(group);
     content.append(setupCard);
     const names = make('div');
@@ -111,8 +130,8 @@ export function createMemberScorecards(db, openPage, closePage) {
         check.type = 'checkbox';
         check.value = player.id;
         check.checked = true;
-        check.style.cssText = 'display:inline-block;width:auto;margin:0 .4rem 0 0';
-        label.append(check, document.createTextNode(' ' + player.name));
+        label.className = 'lg-selection-card';
+        label.append(check, make('span',player.name));
         names.append(label);
       }
     } else setupCard.append(add);
@@ -122,18 +141,19 @@ export function createMemberScorecards(db, openPage, closePage) {
         .map(name => name.trim()).filter(Boolean);
       start.disabled = goBack.disabled = true;
       try {
+        const holes = Number(options.querySelector(':checked').value);
         id ??= crypto.randomUUID();
         if (round) {
           const selected = [...names.querySelectorAll(':checked')].map(input => input.value);
           if (!selected.length) throw new Error('Select at least one player to score.');
           const created = result(await db.rpc('start_group_golf_scorecard',{
-            p_group: round.id, p_checkins: selected, p_holes: Number(holes.value), p_card: id,
+            p_group: round.id, p_checkins: selected, p_holes: holes, p_card: id,
           }));
           const card = Array.isArray(created) ? created[0] : created;
           if (!card) throw new Error('Could not open the scorecard. Please try again.');
           if (card.submitted) review(person,golf,card);
           else play(person,golf,card);
-        } else await startCard(person,golf,Number(holes.value),players,id);
+        } else await startCard(person,golf,holes,players,id);
       } catch (error) {
         status.textContent = error.message;
         start.disabled = goBack.disabled = false;
