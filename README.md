@@ -194,3 +194,12 @@ solo player or group in one save. Each row records its travel mode or the
 specific cart it shares. Add only approved guests for the group's host and
 play date. Scorekeepers can select players from the check-in roster. Signed-in
 members receive a notification linking to their own read-only scorecard.
+
+### Member homepage shortcuts
+
+The member homepage has four shortcuts: Play Golf / Sign In, Order Food,
+Private Groups, and Bylaws & Rules. Guest registration is available in Golf
+and LGA notices are available from the calendar. Private group owners add or
+remove members by name. Members can belong to multiple groups and leave any
+group they do not own. The Bylaws & Rules page lists the club office phone
+until the club provides approved documents for member publication.
