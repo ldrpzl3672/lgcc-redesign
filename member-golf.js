@@ -1,4 +1,4 @@
-import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=ready-to-play';
+import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=club-style';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
 import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
@@ -13,9 +13,14 @@ export function connectMemberGolf(db, openPage, closePage) {
 
   async function show(name) {
     const page = document.createElement('section');
-    page.className = 'member-account';
-    page.innerHTML = '<button type="button" data-back>← Home</button><h2></h2><p role="status">Loading…</p><div data-content></div>';
-    page.querySelector('h2').textContent = name === 'Guests' ? 'Guest registration' : name;
+    if (name === 'Golf') {
+      page.className = 'member-account lg-scorecard golf-check-in-page';
+      page.innerHTML = '<div class="lg-golf-hero"><button type="button" class="lg-action lg-back" data-back>← Home</button><h2></h2></div><p role="status">Loading…</p><div class="lg-score-content" data-content></div>';
+    } else {
+      page.className = 'member-account';
+      page.innerHTML = '<button type="button" data-back>← Home</button><h2></h2><p role="status">Loading…</p><div data-content></div>';
+    }
+    page.querySelector('h2').textContent = name === 'Guests' ? 'Guest registration' : 'Golf sign-in';
     page.querySelector('[data-back]').onclick = () => closePage(page);
     const status = page.querySelector('[role=status]');
     const content = page.querySelector('[data-content]');
