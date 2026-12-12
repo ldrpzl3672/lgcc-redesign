@@ -21,7 +21,11 @@ export function connectMemberGroups(db, openPage, closePage) {
     const status = make('p');
     status.setAttribute('role', 'status');
     const content = make('div');
-    panel.append(button(backLabel, () => previous ? previous() : closePage(panel)), make('h2', title), status, content);
+    const header = make('div');
+    header.className = 'lgcc-card-header';
+    header.append(button(backLabel, () => previous ? previous() : closePage(panel)), make('h2', title));
+    content.className = 'lgcc-card-stack';
+    panel.append(header,status,content);
     openPage(panel);
     return {panel, status, content};
   }
@@ -152,8 +156,12 @@ export function connectMemberGroups(db, openPage, closePage) {
     try {
       const data = await rpc('read',group.id);
       const list = make('ul');
+      list.className = 'lgcc-card-stack lg-group-roster';
       for (const member of data.members) {
-        const item = make('li',member.name + (member.owner ? ' · Owner' : ''));
+        const item = make('li');
+        item.className = 'lgcc-card lg-group-person';
+        item.append(make('strong',member.name));
+        if (member.owner) item.append(make('span','Owner'));
         if (data.owner && !member.owner) item.append(button('Remove',async()=>{
           if (!confirm('Remove '+member.name+' from this group?')) return;
           try { await rpc('remove',group.id,null,member.id); await manage(group); }
