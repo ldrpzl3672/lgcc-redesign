@@ -199,7 +199,7 @@ members receive a notification linking to their own read-only scorecard.
 
 The member homepage has four shortcuts: Play Golf / Sign In, Order Food,
 Private Groups, and Bylaws & Rules. Guest registration is available in Golf
-and LGA notices are available from the calendar. Private group owners add or
+and LGA events appear in the shared Club Calendar with purple markers. Private group owners add or
 remove members by name. Members can belong to multiple groups and leave any
 group they do not own. The Bylaws & Rules screen opens separate, mobile-readable Bylaws and Handbook
 pages. The source is the club-supplied handbook PDF. Its four blank print pages
