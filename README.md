@@ -184,7 +184,7 @@ location page.
 
 Use cards for distinct content sections across the public site, member portal,
 and administration. Reuse `lgcc-cards.css` for the shared card shape and border.
-Keep the member interface light and administration dark. Use grids that stack
+Use deep green for card headings, accents, and primary actions. Keep the member interface light and administration dark. Use grids that stack
 on narrow screens and keep related content and actions within the same card. Keep hero images in their own layout, outside the card system.
 
 ### Golf group sign-in and shared scoring
