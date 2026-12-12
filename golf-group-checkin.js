@@ -48,13 +48,15 @@ export function buildGroupSignIn(db, {host, staff, onDone, onGuestRegistration})
     results.setAttribute('aria-live','polite');
     const guestResults = document.createElement('div');
     const guest = button('Add as guest', showGuests, 'golf-pick-action');
-    panel.append(label,results);
-    if (index > 0 && slots[0]) panel.append(guest,guestResults);
-    panel.append(button('Cancel', () => {
+    const actions = document.createElement('div');
+    actions.className = 'golf-picker-actions';
+    if (index > 0 && slots[0]) actions.append(guest);
+    actions.append(button('Cancel', () => {
       pickerIndex = null;
       draw();
       roster.querySelectorAll('.golf-player-row')[index]?.querySelector('button')?.focus();
     }, 'golf-pick-action'));
+    panel.append(label,results,actions,guestResults);
 
     let lookup;
     search.oninput = () => {
