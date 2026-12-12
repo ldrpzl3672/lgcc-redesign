@@ -170,18 +170,50 @@ export function connectMemberGroups(db, openPage, closePage) {
         }));
         return;
       }
-      const matches = make('div');
-      view.content.append(form('Find a member by name','Search',80,async query=>{
-        const people = await rpc('search',group.id,query);
-        matches.replaceChildren();
-        if (!people.length) matches.append(make('p','No available members match.'));
-        for (const person of people) matches.append(button('Add ' + person.name,async()=>{
-          try { await rpc('add',group.id,null,person.id); await manage(group); }
-          catch(error) { view.status.textContent = error.message; }
-        }));
-      }),matches);
+      view.content.append(button('Add members', () => addMembers(group), true));
     } catch(error) {
       view.status.textContent = error.message;
     }
+  }
+
+  async function addMembers(group) {
+    const view = page('Add members','← Group members',()=>manage(group));
+    view.status.textContent = 'Loading members…';
+    const {data,error} = await db.rpc('member_group_roster',{p_group:group.id});
+    if (error || !data?.length) {
+      view.status.textContent = error ? error.message : 'Everyone eligible is already in this group.';
+      return;
+    }
+    view.status.textContent = '';
+    const list = make('div');
+    list.className = 'lg-group-checklist';
+    const selected = new Set();
+    const save = button('Add selected', async () => {
+      if (!selected.size) return;
+      for (const control of view.panel.querySelectorAll('button,input')) control.disabled = true;
+      try {
+        const {error} = await db.rpc('member_group_roster',{p_group:group.id,p_people:[...selected]});
+        if (error) throw error;
+        await manage(group);
+      } catch (error) {
+        view.status.textContent = error.message;
+        for (const control of view.panel.querySelectorAll('button,input')) control.disabled = false;
+      }
+    },true);
+    save.disabled = true;
+    for (const person of data) {
+      const label = make('label');
+      const check = make('input');
+      check.type = 'checkbox';
+      check.onchange = () => {
+        if (check.checked) selected.add(person.id);
+        else selected.delete(person.id);
+        save.disabled = selected.size === 0;
+        save.textContent = selected.size ? 'Add selected (' + selected.size + ')' : 'Add selected';
+      };
+      label.append(check,make('span',person.name));
+      list.append(label);
+    }
+    view.content.append(list,save);
   }
 }
