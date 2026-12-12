@@ -112,6 +112,12 @@ export function connectMemberGolf(db, openPage, closePage) {
       historyButton.className = 'golf-history-link';
       historyButton.onclick = () => scorecards.history(person, () => show('Golf'));
       content.append(historyButton);
+      const guestsLink = document.createElement('button');
+      guestsLink.type = 'button';
+      guestsLink.className = 'golf-history-link';
+      guestsLink.textContent = 'Guest registration →';
+      guestsLink.onclick = () => show('Guests');
+      content.append(guestsLink);
       if (finished) {
         const history = document.createElement('p');
         history.textContent = 'Rounds finished today: ' + finished;
