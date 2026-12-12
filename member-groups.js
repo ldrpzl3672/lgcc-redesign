@@ -1,0 +1,194 @@
+const make = (tag, text) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  return node;
+};
+
+function button(label, action, primary = false) {
+  const node = make('button', label);
+  node.type = 'button';
+  if (primary) node.className = 'member-activity-link';
+  node.onclick = action;
+  return node;
+}
+
+export function connectMemberGroups(db, openPage, closePage) {
+  document.querySelector('[data-page="Groups"]').onclick = groups;
+  document.querySelector('[data-page="Rules"]').onclick = () => {
+    const view = page('Bylaws & Rules', '← Home');
+    view.content.append(make('p', 'Contact the club office for a copy of the bylaws and club rules.'));
+    const phone = make('a', '(615) 444-8300');
+    phone.href = 'tel:+16154448300';
+    view.content.append(phone);
+  };
+
+  function page(title, backLabel, previous) {
+    const panel = make('section');
+    panel.className = 'member-account member-groups';
+    const status = make('p');
+    status.setAttribute('role', 'status');
+    const content = make('div');
+    panel.append(button(backLabel, () => previous ? previous() : closePage(panel)), make('h2', title), status, content);
+    openPage(panel);
+    return {panel, status, content};
+  }
+
+  async function rpc(action, group, text, person) {
+    const {data,error} = await db.rpc('member_group_messages', {
+      p_action:action, p_group:group ?? null, p_text:text ?? null, p_person:person ?? null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function groups() {
+    const view = page('Private groups', '← Home');
+    view.status.textContent = 'Loading groups…';
+    try {
+      const {data,error} = await db.auth.getSession();
+      if (error) throw error;
+      if (!data.session) {
+        view.status.textContent = 'Sign in to open your private groups.';
+        view.content.append(button('Member login', () => {
+          closePage(view.panel);
+          document.querySelector('#login').click();
+        },true));
+        return;
+      }
+      const entries = await rpc('list');
+      view.status.textContent = '';
+      view.content.append(button('Create group', create, true));
+      if (!entries.length) view.content.append(make('p','You haven’t joined any groups yet.'));
+      for (const group of entries) view.content.append(button(group.name + ' ›', () => chat(group), true));
+    } catch(error) {
+      view.status.textContent = error.message;
+    }
+  }
+
+  function form(labelText, submitText, max, work, multiline = false) {
+    const element = make('form');
+    const label = make('label',labelText);
+    const input = make(multiline ? 'textarea' : 'input');
+    input.required = true;
+    input.maxLength = max;
+    if (multiline) input.rows = 3;
+    const send = make('button',submitText);
+    send.type = 'submit';
+    const status = make('p');
+    status.setAttribute('role','status');
+    label.append(input);
+    element.append(label,send,status);
+    element.onsubmit = async event => {
+      event.preventDefault();
+      if (!input.value.trim() || send.disabled) return;
+      input.readOnly = send.disabled = true;
+      status.textContent = '';
+      try {
+        await work(input.value.trim());
+        input.value = '';
+      } catch(error) {
+        status.textContent = error.message;
+      } finally {
+        input.readOnly = send.disabled = false;
+      }
+    };
+    return element;
+  }
+
+  function create() {
+    const view = page('Create private group','← Groups',groups);
+    view.content.append(form('Group name','Create group',80,async name => {
+      await chat(await rpc('create',null,name));
+    }));
+  }
+
+  async function chat(group) {
+    const view = page(group.name,'← Groups',groups);
+    const controls = make('div');
+    const messages = make('div');
+    messages.className = 'member-group-posts';
+    view.content.append(controls,messages);
+    let lastPost;
+    let loading = false;
+    let ready = false;
+
+    async function load() {
+      if (loading) return;
+      loading = true;
+      try {
+        const data = await rpc('read',group.id);
+        if (!view.panel.isConnected) return;
+        view.status.textContent = '';
+        if (!ready) {
+          controls.append(button('Group members',()=>manage(group)));
+          view.content.append(form('Message','Send',2000,async body => {
+            await rpc('send',group.id,body);
+            await load();
+          },true));
+          ready = true;
+        }
+        const latest = data.posts.at(-1)?.id ?? null;
+        if (latest === lastPost) return;
+        lastPost = latest;
+        messages.replaceChildren();
+        for (const post of data.posts) {
+          const card = make('article');
+          card.className = 'lg-score-surface';
+          const date = make('small',new Date(post.created_at).toLocaleString());
+          card.append(make('strong',post.author),date,make('p',post.body));
+          messages.append(card);
+        }
+        if (!data.posts.length) messages.append(make('p','No messages yet.'));
+        messages.scrollTop = messages.scrollHeight;
+      } catch(error) {
+        view.status.textContent = error.message;
+      } finally {
+        loading = false;
+      }
+    }
+
+    await load();
+    const timer = setInterval(() => {
+      if (!view.panel.isConnected) clearInterval(timer);
+      else if (!document.hidden) load();
+    }, 8000);
+  }
+
+  async function manage(group) {
+    const view = page('Group members','← Messages',()=>chat(group));
+    try {
+      const data = await rpc('read',group.id);
+      const list = make('ul');
+      for (const member of data.members) {
+        const item = make('li',member.name + (member.owner ? ' · Owner' : ''));
+        if (data.owner && !member.owner) item.append(button('Remove',async()=>{
+          if (!confirm('Remove '+member.name+' from this group?')) return;
+          try { await rpc('remove',group.id,null,member.id); await manage(group); }
+          catch(error) { view.status.textContent = error.message; }
+        }));
+        list.append(item);
+      }
+      view.content.append(list);
+      if (!data.owner) {
+        view.content.append(button('Leave group',async()=>{
+          if (!confirm('Leave this private group?')) return;
+          try { await rpc('leave',group.id); await groups(); }
+          catch(error) { view.status.textContent = error.message; }
+        }));
+        return;
+      }
+      const matches = make('div');
+      view.content.append(form('Find a member by name','Search',80,async query=>{
+        const people = await rpc('search',group.id,query);
+        matches.replaceChildren();
+        if (!people.length) matches.append(make('p','No available members match.'));
+        for (const person of people) matches.append(button('Add ' + person.name,async()=>{
+          try { await rpc('add',group.id,null,person.id); await manage(group); }
+          catch(error) { view.status.textContent = error.message; }
+        }));
+      }),matches);
+    } catch(error) {
+      view.status.textContent = error.message;
+    }
+  }
+}
