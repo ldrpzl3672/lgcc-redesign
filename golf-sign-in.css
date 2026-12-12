@@ -1,14 +1,102 @@
-.golf-sign-in { display: grid; gap: .5rem; }
-.golf-player-row { border-bottom: 1px solid #84928555; padding: .35rem 0; }
-.golf-player-line { display: grid; grid-template-columns: minmax(0,1fr) minmax(8rem,45%); align-items: center; gap: .5rem; }
-.golf-player-line strong { overflow-wrap: anywhere; }
-.golf-sign-in .golf-player-line select { margin: 0; min-width: 0; }
-.golf-sign-in :is(select, input) { min-height: 44px; font-size: 16px; }
-.golf-sign-in .golf-add-player { width: 100%; text-align: left; min-height: 44px; background: transparent; color: inherit; border: 1px dashed #849285; }
-.golf-player-picker { padding: .65rem 0 .25rem; }
-.golf-sign-in .golf-pick-action { margin: .35rem .35rem 0 0; min-height: 44px; }
-.golf-sign-in .golf-lookup-result { display: block; width: 100%; text-align: left; margin: .35rem 0; min-height: 44px; }
-.golf-sign-in .golf-remove-player { margin-top: .35rem; min-height: 44px; }
-.golf-sign-in .golf-ready { width: 100%; min-height: 48px; }
+.golf-check-in-page .lg-golf-hero {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  min-height: 0;
+  padding: 12px;
+}
+.golf-check-in-page .lg-golf-hero h2 { font-size: clamp(1.4rem, 5.5vw, 2rem); }
+.golf-check-in-page .lg-score-content { gap: .65rem; }
+.golf-check-in-page .golf-history-link { width: 100%; margin: 0; }
+
+.golf-sign-in {
+  --sheet-ink: #19382d;
+  --sheet-surface: #faf4e6;
+  --sheet-control: #fffdf7;
+  --sheet-line: #d8cdb5;
+  --sheet-accent: #eed69e;
+  display: grid;
+  gap: .65rem;
+  padding: .7rem;
+  color: var(--sheet-ink);
+  background: var(--sheet-surface);
+  border: 1px solid var(--sheet-line);
+  border-radius: .8rem;
+}
+.full-editor .golf-sign-in {
+  --sheet-ink: #eef3ef;
+  --sheet-surface: #242825;
+  --sheet-control: #191e1a;
+  --sheet-line: #46534a;
+}
+.golf-sign-in [data-players] { display: grid; gap: .35rem; }
+.golf-player-row { min-width: 0; }
+.golf-player-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 46%);
+  align-items: center;
+  gap: .5rem;
+  border: 1px solid var(--sheet-line);
+  border-radius: .55rem;
+  padding: .2rem .25rem .2rem .65rem;
+  background: var(--sheet-control);
+}
+.golf-player-line strong { font-size: .9rem; overflow-wrap: anywhere; }
+.golf-sign-in .golf-player-line select {
+  margin: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: .25rem .35rem;
+  border: 0;
+  background: var(--sheet-control);
+  color: var(--sheet-ink);
+}
+.golf-sign-in :is(select, input) { font-size: 16px; min-height: 44px; }
+.golf-sign-in .golf-add-player {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .3rem .65rem;
+  background: var(--sheet-control);
+  color: var(--sheet-ink);
+  border: 1px solid var(--sheet-line);
+  border-radius: .55rem;
+  text-align: left;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.golf-add-player::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--sheet-accent);
+  color: #19382d;
+}
+.golf-add-player[aria-expanded="true"] { border-color: #a98b4d; }
+.golf-player-picker {
+  margin-top: .35rem;
+  padding: .65rem;
+  border: 1px solid var(--sheet-line);
+  border-radius: .55rem;
+  background: var(--sheet-control);
+}
+.golf-player-picker label { margin: 0; }
+.golf-picker-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
+.golf-sign-in :is(.golf-pick-action, .golf-lookup-result, .golf-remove-player) {
+  min-height: 44px;
+  padding: .3rem .55rem;
+  border: 1px solid var(--sheet-line);
+  background: var(--sheet-control);
+  color: var(--sheet-ink);
+  font-size: .875rem;
+}
+.golf-sign-in .golf-lookup-result { display: block; width: 100%; text-align: left; margin-top: .35rem; }
+.golf-sign-in .golf-remove-player { margin: .25rem 0 0; }
+.golf-sign-in .golf-ready { width: 100%; min-height: 48px; font-size: 1rem; font-weight: 750; }
 .golf-fee-note { padding: .7rem; border-left: 3px solid #ad8731; background: #f8edcf; color: #3b2e14; }
 .golf-sign-in [role="status"]:empty { display: none; }
