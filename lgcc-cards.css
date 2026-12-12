@@ -27,3 +27,50 @@
   --lgcc-card-border: #414a43;
 }
 .lgcc-admin-cards #departmentHeader:not([hidden]) { padding: 12px; margin-bottom: 12px; }
+
+.lgcc-card-header {
+  padding: .75rem .9rem;
+  border-radius: .6rem;
+  background: #19382d;
+  color: #fffdf7;
+}
+.lgcc-card-header h2 { color: inherit; margin: 0; }
+.lgcc-card-header button {
+  border-color: #ffffff6b;
+  background: transparent;
+  color: inherit;
+}
+.lgcc-card-stack { display: grid; gap: .6rem; }
+.member-groups .lgcc-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .75rem; }
+.member-groups [role="status"]:empty { display: none; }
+.member-groups > .lgcc-card-stack { margin-top: .85rem; }
+.member-groups .lg-group-roster { list-style: none; margin: 0; padding: 0; }
+.lgcc-member-cards .lg-group-person {
+  --lgcc-card-background: #faf4e6;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .65rem;
+  border-inline-start: 4px solid #315747;
+}
+.lg-group-person strong { overflow-wrap: anywhere; }
+.member-groups .lg-group-person button { margin: 0; }
+.lg-group-person > span {
+  border-radius: 999px;
+  padding: .3rem .55rem;
+  background: #19382d;
+  color: #fffdf7;
+  font-size: .8rem;
+}
+.lgcc-member-cards :is(.lgcc-calendar-card,.lgcc-news-card) .lgcc-card-header { margin-bottom: .7rem; }
+.lgcc-member-cards .lgcc-calendar-card .lgcc-card-header { flex-wrap: wrap; }
+.lgcc-member-cards :is(.member-profile-page,.member-reference,.restaurant-pickup) > h2 {
+  border-inline-start: 4px solid #315747;
+  padding-inline-start: .65rem;
+}
+.lgcc-member-cards :is(.member-profile-page,.restaurant-pickup) .account-panel {
+  border-inline-start: 4px solid #315747;
+}
+.lgcc-admin-cards #controls > section { border-inline-start: 4px solid #315747; }
+.lgcc-admin-cards .admin-banner { background: #1b3d30; }
