@@ -14,13 +14,6 @@ function button(label, action, primary = false) {
 
 export function connectMemberGroups(db, openPage, closePage) {
   document.querySelector('[data-page="Groups"]').onclick = groups;
-  document.querySelector('[data-page="Rules"]').onclick = () => {
-    const view = page('Bylaws & Rules', '← Home');
-    view.content.append(make('p', 'Contact the club office for a copy of the bylaws and club rules.'));
-    const phone = make('a', '(615) 444-8300');
-    phone.href = 'tel:+16154448300';
-    view.content.append(phone);
-  };
 
   function page(title, backLabel, previous) {
     const panel = make('section');
