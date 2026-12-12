@@ -5,7 +5,7 @@ import { clubDate, travelModes } from './golf-operations.js';
 
 export function connectMemberGolf(db, openPage, closePage) {
   const scorecards = createMemberScorecards(db, openPage, closePage);
-  for (const name of ['Golf', 'Guests', 'LGA']) {
+  for (const name of ['Golf', 'Guests']) {
     document.querySelector('[data-page="' + name + '"]').onclick = () => show(name);
   }
 
@@ -48,8 +48,7 @@ export function connectMemberGolf(db, openPage, closePage) {
         return;
       }
       if (name === 'Golf') await golf();
-      else if (name === 'Guests') await guests();
-      else await lga();
+      else await guests();
     } catch (error) {
       status.textContent = error.message || 'Unable to load this page.';
     }
@@ -139,42 +138,6 @@ export function connectMemberGolf(db, openPage, closePage) {
       skip.onclick = () => prompt.remove();
       prompt.append(heading, start, skip);
       content.prepend(prompt);
-    }
-
-    async function lga() {
-      const [notices, events] = await Promise.all([
-        db.from('lga_notices').select('title,message').eq('published', true).order('created_at', { ascending: false }).limit(20),
-        db.from('club_events').select('name,start_date,description').eq('department_key', 'lga').in('audience', ['public', 'members'])
-          .eq('status', 'scheduled').gte('start_date', new Date().toISOString()).order('start_date').limit(20)
-      ]);
-      const published = result(notices);
-      const upcoming = result(events);
-      const formatDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Chicago' });
-      status.textContent = '';
-      addSection('Notices', published.map(row => [row.title, row.message]), 'No published LGA notices.');
-      addSection('Upcoming events', upcoming.map(row => [row.name, formatDate.format(new Date(row.start_date)) + ' CT', row.description]), 'No upcoming LGA events.');
-
-      function addSection(title, entries, empty) {
-        const section = document.createElement('section');
-        const heading = document.createElement('h3');
-        heading.textContent = title;
-        section.setAttribute('data-history', '');
-        section.append(heading);
-        if (!entries.length) section.append(empty);
-        for (const [name, ...details] of entries) {
-          const article = document.createElement('article');
-          const label = document.createElement('strong');
-          label.textContent = name;
-          article.append(label);
-          for (const detail of details.filter(Boolean)) {
-            const line = document.createElement('p');
-            line.textContent = detail;
-            article.append(line);
-          }
-          section.append(article);
-        }
-        content.append(section);
-      }
     }
 
     async function guests() {
