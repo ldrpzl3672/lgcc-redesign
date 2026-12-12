@@ -75,7 +75,16 @@ export function createMemberScorecards(db, openPage, closePage) {
     } catch (error) { status.textContent = error.message; }
   }
 
-  function setup(person,golf,round) {
+  function setup(person,golf,round,onStart=()=>{}) {
+    const draftKey = round ? 'lgcc-score-setup:' + person.id + ':' + round.id : null;
+    let draft;
+    try { if (draftKey) draft = JSON.parse(sessionStorage.getItem(draftKey)); } catch {}
+    function rememberSetup() {
+      if (!draftKey) return;
+      try {
+        sessionStorage.setItem(draftKey, JSON.stringify({holes:Number(options.querySelector(':checked').value),players:[...names.querySelectorAll(':checked')].map(input=>input.value)}));
+      } catch {}
+    }
     const when = new Intl.DateTimeFormat('en-US',{
       timeZone:'America/Chicago', dateStyle:'medium', timeStyle:'short',
     }).format(new Date());
@@ -94,7 +103,8 @@ export function createMemberScorecards(db, openPage, closePage) {
       radio.type = 'radio';
       radio.name = 'round-length';
       radio.value = count;
-      radio.checked = count === 18;
+      radio.checked = count === (draft?.holes === 9 ? 9 : 18);
+      radio.onchange = rememberSetup;
       label.append(radio,make('span',count + ' holes'));
       options.append(label);
     }
@@ -129,7 +139,8 @@ export function createMemberScorecards(db, openPage, closePage) {
         const check = make('input');
         check.type = 'checkbox';
         check.value = player.id;
-        check.checked = true;
+        check.checked = Array.isArray(draft?.players) ? draft.players.includes(player.id) : true;
+        check.onchange = rememberSetup;
         label.className = 'lg-selection-card';
         label.append(check, make('span',player.name));
         names.append(label);
@@ -151,9 +162,14 @@ export function createMemberScorecards(db, openPage, closePage) {
           }));
           const card = Array.isArray(created) ? created[0] : created;
           if (!card) throw new Error('Could not open the scorecard. Please try again.');
+          if (draftKey) {try {sessionStorage.removeItem(draftKey);} catch {}}
+          onStart();
           if (card.submitted) review(person,golf,card);
           else play(person,golf,card);
-        } else await startCard(person,golf,holes,players,id);
+        } else {
+          await startCard(person,golf,holes,players,id);
+          onStart();
+        }
       } catch (error) {
         status.textContent = error.message;
         start.disabled = goBack.disabled = false;
