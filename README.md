@@ -201,5 +201,7 @@ The member homepage has four shortcuts: Play Golf / Sign In, Order Food,
 Private Groups, and Bylaws & Rules. Guest registration is available in Golf
 and LGA notices are available from the calendar. Private group owners add or
 remove members by name. Members can belong to multiple groups and leave any
-group they do not own. The Bylaws & Rules page lists the club office phone
-until the club provides approved documents for member publication.
+group they do not own. The Bylaws & Rules screen opens separate, mobile-readable Bylaws and Handbook
+pages. The source is the club-supplied handbook PDF. Its four blank print pages
+are omitted, and the bylaws contents use section navigation in place of print
+page numbers. Document content stays in the private LGCC database.
