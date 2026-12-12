@@ -1,6 +1,6 @@
 import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=player-cards';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
-import { createMemberScorecards } from './member-scorecard.js?v=selection-cards';
+import { createMemberScorecards } from './member-scorecard.js?v=resume-setup';
 import { clubDate, travelModes } from './golf-operations.js';
 
 export function connectMemberGolf(db, openPage, closePage) {
@@ -9,9 +9,19 @@ export function connectMemberGolf(db, openPage, closePage) {
     document.querySelector('[data-page="' + name + '"]').onclick = () => show(name);
   }
 
-  return {sharedScore: scorecards.sharedScore};
+  return {sharedScore: scorecards.sharedScore, resumeGolf: () => show('Golf',true)};
 
-  async function show(name) {
+  function setGolfView(value) {
+    const url = new URL(location.href);
+    url.searchParams.delete('login');
+    if (value) url.searchParams.set('golf', value);
+    else url.searchParams.delete('golf');
+    history.replaceState(history.state, '', url);
+  }
+
+  async function show(name, restore = false) {
+    const resumeSetup = restore && new URLSearchParams(location.search).get('golf') === 'score-setup';
+    setGolfView(name === 'Golf' ? (resumeSetup ? 'score-setup' : 'play') : null);
     const page = document.createElement('section');
     if (name === 'Golf') {
       page.className = 'member-account lg-scorecard golf-check-in-page';
@@ -21,7 +31,7 @@ export function connectMemberGolf(db, openPage, closePage) {
       page.innerHTML = '<button type="button" data-back>← Home</button><h2></h2><p role="status">Loading…</p><div data-content></div>';
     }
     page.querySelector('h2').textContent = name === 'Guests' ? 'Guest registration' : 'Golf sign-in';
-    page.querySelector('[data-back]').onclick = () => closePage(page);
+    page.querySelector('[data-back]').onclick = () => {setGolfView(null);closePage(page);};
     const status = page.querySelector('[role=status]');
     const content = page.querySelector('[data-content]');
     openPage(page);
@@ -52,7 +62,7 @@ export function connectMemberGolf(db, openPage, closePage) {
         status.textContent = 'Your membership is inactive or unavailable. Contact the club office.';
         return;
       }
-      if (name === 'Golf') await golf();
+      if (name === 'Golf') await golf(resumeSetup);
       else await guests();
     } catch (error) {
       status.textContent = error.message || 'Unable to load this page.';
@@ -79,7 +89,7 @@ export function connectMemberGolf(db, openPage, closePage) {
       };
     }
 
-    async function golf() {
+    async function golf(restoreSetup = false) {
       const today = clubDate();
       const rows = result(await db.from('golf_checkins').select('id,cart_type,created_at,ended_at')
         .eq('person_id', person.id).eq('played_on', today).order('created_at', { ascending: false }));
@@ -91,12 +101,23 @@ export function connectMemberGolf(db, openPage, closePage) {
         form.className = 'lg-score-surface golf-round-card';
         form.innerHTML = '<h3>Currently playing</h3><p data-travel></p><button type="submit" class="lg-action lg-primary">Finish round / leave course</button>';
         form.querySelector('[data-travel]').textContent = travelModes[current.cart_type];
+        const score = document.createElement('button');
+        score.type = 'button';
+        score.className = 'lg-action';
+        score.textContent = 'Set up scorecard';
+        score.onclick = () => openScoreSetup(score);
+        form.append(score);
         content.append(form);
+        if (restoreSetup) {
+          await openScoreSetup(score);
+          if (!page.isConnected) return;
+        }
         submit(form, async () => {
           result(await db.from('golf_checkins').update({ ended_at: new Date().toISOString() })
             .eq('id', current.id).is('ended_at', null));
-        }, golf);
+        }, () => golf());
       } else {
+        if (restoreSetup) setGolfView('play');
         const course = result(await db.from('facility_status').select('status,weather_delays').eq('facility','course').maybeSingle());
         const open = ['open', 'holes_closed'].includes(course?.status) && !course.weather_delays?.length;
         status.textContent = open ? '' : 'Golf sign-in is available when the course is open.';
@@ -131,6 +152,24 @@ export function connectMemberGolf(db, openPage, closePage) {
       }
     }
 
+    async function openScoreSetup(button) {
+      button.disabled = true;
+      try {
+        const group = result(await db.rpc('active_golf_scoring_group'));
+        if (!page.isConnected) return;
+        launchScoreSetup(group);
+      } catch(error) {
+        status.textContent = error.message || 'Could not restore the scorecard setup.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function launchScoreSetup(group) {
+      setGolfView('score-setup');
+      scorecards.setup(person, () => show('Golf'), group, () => setGolfView('play'));
+    }
+
     function promptScore(group) {
       if (!page.isConnected) return;
       const prompt = document.createElement('section');
@@ -141,7 +180,7 @@ export function connectMemberGolf(db, openPage, closePage) {
       start.type = 'button';
       start.className = 'lg-action lg-primary';
       start.textContent = 'Start scorecard';
-      start.onclick = () => scorecards.setup(person, () => show('Golf'), group);
+      start.onclick = () => launchScoreSetup(group);
       const skip = document.createElement('button');
       skip.type = 'button';
       skip.className = 'lg-action';
