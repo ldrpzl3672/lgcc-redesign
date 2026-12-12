@@ -1,4 +1,4 @@
-import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=stable-cart';
+import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=player-cards';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
 import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
