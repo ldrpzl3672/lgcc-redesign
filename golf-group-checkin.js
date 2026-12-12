@@ -122,10 +122,26 @@ export function buildGroupSignIn(db, {host, staff, onDone, onGuestRegistration})
         continue;
       }
 
-      const line = document.createElement('div');
-      line.className = 'golf-player-line';
+      row.classList.add('golf-player-card');
+      const heading = document.createElement('div');
+      heading.className = 'golf-player-heading';
       const title = document.createElement('strong');
       title.textContent = player.name + (player.guest_name ? ' · Guest' : '');
+      heading.append(title);
+      if (index > 0 || staff) {
+        const remove = button('', () => {
+          slots[index] = null;
+          if (index === 0) for (let i = 1; i < slots.length; i++) if (slots[i]?.guest_name) slots[i] = null;
+          pickerIndex = null;
+          draw();
+        }, 'golf-remove-player');
+        remove.setAttribute('aria-label', 'Remove ' + player.name);
+        remove.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+        heading.append(remove);
+      }
+      const travelLabel = document.createElement('label');
+      travelLabel.className = 'golf-player-field';
+      travelLabel.textContent = 'Travel';
       const travel = document.createElement('select');
       travel.setAttribute('aria-label',player.name + ' travel');
       for (const [value, label] of Object.entries(modes)) {
@@ -139,17 +155,12 @@ export function buildGroupSignIn(db, {host, staff, onDone, onGuestRegistration})
         if (player.travel !== 'share') player.driver = '';
         syncDrivers();
       };
-      line.append(title,travel);
-      row.append(line);
-      const driverField = document.createElement('div');
+      travelLabel.append(travel);
+      const driverField = document.createElement('label');
+      driverField.className = 'golf-player-field';
       driverField.setAttribute('data-cart-driver','');
-      row.append(driverField);
-      if (index > 0 || staff) row.append(button('Remove', () => {
-        slots[index] = null;
-        if (index === 0) for (let i = 1; i < slots.length; i++) if (slots[i]?.guest_name) slots[i] = null;
-        pickerIndex = null;
-        draw();
-      }, 'golf-remove-player'));
+      driverField.hidden = true;
+      row.append(heading,travelLabel,driverField);
       roster.append(row);
     }
     syncDrivers();
@@ -164,14 +175,17 @@ export function buildGroupSignIn(db, {host, staff, onDone, onGuestRegistration})
       if (!field) continue;
       const player = slots[index];
       if (player.travel !== 'share') {
+        field.hidden = true;
         field.replaceChildren();
         continue;
       }
+      field.hidden = false;
       let driver = field.querySelector('select');
       if (!driver) {
         driver = document.createElement('select');
         driver.setAttribute('aria-label', player.name + ' cart driver');
         driver.onchange = () => { player.driver = driver.value; };
+        field.textContent = 'Who’s driving?';
         field.append(driver);
       }
       driver.replaceChildren(new Option('Choose a cart driver',''));
