@@ -1,0 +1,14 @@
+.golf-sign-in { display: grid; gap: .5rem; }
+.golf-player-row { border-bottom: 1px solid #84928555; padding: .35rem 0; }
+.golf-player-line { display: grid; grid-template-columns: minmax(0,1fr) minmax(8rem,45%); align-items: center; gap: .5rem; }
+.golf-player-line strong { overflow-wrap: anywhere; }
+.golf-sign-in .golf-player-line select { margin: 0; min-width: 0; }
+.golf-sign-in :is(select, input) { min-height: 44px; font-size: 16px; }
+.golf-sign-in .golf-add-player { width: 100%; text-align: left; min-height: 44px; background: transparent; color: inherit; border: 1px dashed #849285; }
+.golf-player-picker { padding: .65rem 0 .25rem; }
+.golf-sign-in .golf-pick-action { margin: .35rem .35rem 0 0; min-height: 44px; }
+.golf-sign-in .golf-lookup-result { display: block; width: 100%; text-align: left; margin: .35rem 0; min-height: 44px; }
+.golf-sign-in .golf-remove-player { margin-top: .35rem; min-height: 44px; }
+.golf-sign-in .golf-ready { width: 100%; min-height: 48px; }
+.golf-fee-note { padding: .7rem; border-left: 3px solid #ad8731; background: #f8edcf; color: #3b2e14; }
+.golf-sign-in [role="status"]:empty { display: none; }
