@@ -1,4 +1,4 @@
-import { buildGroupSignIn } from './golf-group-checkin.js';
+import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=ready-to-play';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
 import { createMemberScorecards } from './member-scorecard.js';
 import { clubDate, travelModes } from './golf-operations.js';
@@ -97,6 +97,7 @@ export function connectMemberGolf(db, openPage, closePage) {
         if (open) {
           content.append(buildGroupSignIn(db, {
             host: {id: person.id, name: person.first_name + ' ' + person.last_name},
+            onGuestRegistration: () => show('Guests'),
             onDone: async group => {
               await golf();
               promptScore(group);
@@ -136,8 +137,17 @@ export function connectMemberGolf(db, openPage, closePage) {
       const skip = document.createElement('button');
       skip.textContent = 'Skip';
       skip.onclick = () => prompt.remove();
-      prompt.append(heading, start, skip);
+      prompt.append(heading);
+      if (group.hasGuests) {
+        const reminder = document.createElement('p');
+        reminder.className = 'golf-fee-note';
+        reminder.textContent = guestFeeReminder;
+        prompt.append(reminder);
+      }
+      prompt.append(start, skip);
       content.prepend(prompt);
+      start.focus({preventScroll:true});
+      prompt.scrollIntoView({block:'nearest'});
     }
 
     async function guests() {
