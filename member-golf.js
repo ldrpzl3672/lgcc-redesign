@@ -86,9 +86,10 @@ export function connectMemberGolf(db, openPage, closePage) {
       const current = rows.find(row => !row.ended_at);
       content.replaceChildren();
       if (current) {
-        status.textContent = 'Currently playing';
+        status.textContent = '';
         const form = document.createElement('form');
-        form.innerHTML = '<p data-travel></p><button type="submit">Finish round / leave course</button>';
+        form.className = 'lg-score-surface golf-round-card';
+        form.innerHTML = '<h3>Currently playing</h3><p data-travel></p><button type="submit" class="lg-action lg-primary">Finish round / leave course</button>';
         form.querySelector('[data-travel]').textContent = travelModes[current.cart_type];
         content.append(form);
         submit(form, async () => {
@@ -114,12 +115,12 @@ export function connectMemberGolf(db, openPage, closePage) {
       const historyButton = document.createElement('button');
       historyButton.type = 'button';
       historyButton.textContent = 'Scorecards & Golf History →';
-      historyButton.className = 'golf-history-link';
+      historyButton.className = 'lg-action golf-round-link';
       historyButton.onclick = () => scorecards.history(person, () => show('Golf'));
       content.append(historyButton);
       const guestsLink = document.createElement('button');
       guestsLink.type = 'button';
-      guestsLink.className = 'golf-history-link';
+      guestsLink.className = 'lg-action golf-round-link';
       guestsLink.textContent = 'Guest registration →';
       guestsLink.onclick = () => show('Guests');
       content.append(guestsLink);
@@ -133,13 +134,17 @@ export function connectMemberGolf(db, openPage, closePage) {
     function promptScore(group) {
       if (!page.isConnected) return;
       const prompt = document.createElement('section');
-      prompt.className = 'account-panel';
-      const heading = document.createElement('strong');
+      prompt.className = 'lg-score-surface golf-round-card golf-score-prompt';
+      const heading = document.createElement('h3');
       heading.textContent = 'Keep score?';
       const start = document.createElement('button');
+      start.type = 'button';
+      start.className = 'lg-action lg-primary';
       start.textContent = 'Start scorecard';
       start.onclick = () => scorecards.setup(person, () => show('Golf'), group);
       const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'lg-action';
       skip.textContent = 'Skip';
       skip.onclick = () => prompt.remove();
       prompt.append(heading);
@@ -149,7 +154,10 @@ export function connectMemberGolf(db, openPage, closePage) {
         reminder.textContent = guestFeeReminder;
         prompt.append(reminder);
       }
-      prompt.append(start, skip);
+      const actions = document.createElement('div');
+      actions.className = 'golf-round-actions';
+      actions.append(start, skip);
+      prompt.append(actions);
       content.prepend(prompt);
       start.focus({preventScroll:true});
       prompt.scrollIntoView({block:'nearest'});
