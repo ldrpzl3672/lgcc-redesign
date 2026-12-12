@@ -31,23 +31,39 @@
 }
 .golf-sign-in [data-players] { display: grid; gap: .35rem; }
 .golf-player-row { min-width: 0; }
-.golf-player-line {
+.golf-player-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(7rem, 46%);
-  align-items: center;
-  gap: .5rem;
+  gap: .55rem;
+  padding: .75rem;
   border: 1px solid var(--sheet-line);
-  border-radius: .55rem;
-  padding: .2rem .25rem .2rem .65rem;
+  border-radius: .7rem;
   background: var(--sheet-control);
 }
-.golf-player-line strong { font-size: .9rem; overflow-wrap: anywhere; }
-.golf-sign-in .golf-player-line select {
-  margin: 0;
-  min-width: 0;
+.golf-player-card + .golf-player-card { margin-top: .15rem; }
+.golf-player-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
   min-height: 44px;
-  padding: .25rem .35rem;
-  border: 0;
+}
+.golf-player-heading strong { font-size: 1rem; overflow-wrap: anywhere; }
+.golf-sign-in .golf-player-field {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, .6fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.golf-sign-in .golf-player-field[hidden] { display: none; }
+.golf-sign-in .golf-player-field select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: .25rem .45rem;
+  border: 1px solid var(--sheet-line);
   background: var(--sheet-control);
   color: var(--sheet-ink);
 }
@@ -96,7 +112,16 @@
   font-size: .875rem;
 }
 .golf-sign-in .golf-lookup-result { display: block; width: 100%; text-align: left; margin-top: .35rem; }
-.golf-sign-in .golf-remove-player { margin: .25rem 0 0; }
+.golf-sign-in .golf-remove-player {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: .5rem;
+}
 .golf-sign-in .golf-ready { width: 100%; min-height: 48px; font-size: 1rem; font-weight: 750; }
 .golf-fee-note { padding: .7rem; border-left: 3px solid #ad8731; background: #f8edcf; color: #3b2e14; }
 .golf-sign-in [role="status"]:empty { display: none; }
