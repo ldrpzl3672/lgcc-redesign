@@ -30,11 +30,57 @@ Deno.serve(async req => {
   try {
     const body = await req.json();
     if (typeof body?.password !== "string" || body.password.length > 256) return reply({}, 400);
+    if (body.action === "create-shared-staff") {
+      const authorization = req.headers.get("Authorization");
+      if (!authorization?.startsWith("Bearer ")) return reply({ message: "Sign in as a Super Admin." }, 403);
+      const caller = createClient(url, anonKey, {
+        ...clientOptions, global: { headers: { Authorization: authorization } },
+      });
+      const allowed = await caller.rpc("can_create_shared_staff_login");
+      if (allowed.data !== true) return reply({ message: "Super Admin access is required." }, 403);
+      const { username, department, password } = body;
+      if (typeof username !== "string" || !/^[a-z][a-z0-9_-]{3,31}$/.test(username)
+          || ["admin", "pro", "sammyb", "board", "pool", "lga"].includes(username)
+          || !["pro_shop", "restaurant", "pool", "lga"].includes(department)) {
+        return reply({ message: "Choose a valid staff username and department." }, 400);
+      }
+      if (password.length < 12 || new TextEncoder().encode(password).length > 72
+          || password.toLowerCase().includes(username)) {
+        return reply({ message: "Use a password of 12–72 bytes that does not include the username." }, 400);
+      }
+      const email = username + "@lgcc-staff.example";
+      const candidate = await admin.rpc("shared_staff_auth_candidate", { p_username: username });
+      if (candidate.error) return reply({ message: "Could not check this username. Try again." }, 503);
+      let userId = candidate.data?.user_id;
+      if (userId) {
+        if (candidate.data.registered || candidate.data.department !== department) {
+          return reply({ message: "This username is already in use." }, 409);
+        }
+        const check = await createClient(url, anonKey, clientOptions).auth.signInWithPassword({ email, password });
+        if (check.data.user?.id !== userId) {
+          return reply({ message: "An unfinished account already uses this username. Retry with its original password." }, 409);
+        }
+      } else {
+        const result = await admin.auth.admin.createUser({
+          email, password, email_confirm: true,
+          app_metadata: { lgcc_shared_staff_department: department },
+        });
+        if (!result.data.user) return reply({ message: "Could not create the login. Review the username and password and try again." }, 400);
+        userId = result.data.user.id;
+      }
+      const linked = await caller.rpc("register_shared_staff_login", {
+        p_username: username, p_department: department, p_user: userId,
+      });
+      if (linked.error) return reply({ message: linked.error.message || "Could not assign department access." }, 400);
+      return reply({ username });
+    }
     if (body.action === "sign-in") {
       const denied = () => reply({ message: "Check your username and password and try again." }, 401);
       if (typeof body.username !== "string" || !/^[a-z][a-z0-9._-]{1,42}$/.test(body.username)) return denied();
-      const { data: email, error } = await admin.rpc("member_login_email", { p_username: body.username });
-      if (error || !email) return denied();
+      const params = { p_username: body.username };
+      const member = await admin.rpc("member_login_email", params);
+      const email = member.data || (await admin.rpc("shared_staff_login_email", params)).data;
+      if (!email) return denied();
       const auth = createClient(url, anonKey, clientOptions).auth;
       const result = await auth.signInWithPassword({ email, password: body.password });
       const session = result.data.session;
