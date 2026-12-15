@@ -39,7 +39,7 @@ function csvCell(value) {
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 
-export function openMemberInvitations(db, openEditor, closeEditor) {
+export function openMemberInvitations(db, openEditor, closeEditor, { membershipNumber = '' } = {}) {
   const panel = element('section');
   panel.className = 'full-editor';
   panel.innerHTML = `<button type="button" data-back>‹ Membership</button>
@@ -63,6 +63,7 @@ export function openMemberInvitations(db, openEditor, closeEditor) {
   const results = panel.querySelector('[data-results]');
   const exportButton = panel.querySelector('[data-export]');
   const back = panel.querySelector('[data-back]');
+  single.elements.number.value = membershipNumber;
   let messages = [];
   back.onclick = () => closeEditor(panel);
   single.onsubmit = event => {
