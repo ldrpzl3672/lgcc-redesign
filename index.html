@@ -16,7 +16,7 @@
       location.replace('./members' + location.search + location.hash);
     }
   </script>
-  <link rel="stylesheet" href="./public-site.css?v=warm-white-cards">
+  <link rel="stylesheet" href="./public-site.css?v=membership-card">
   <script defer src="./club-hero.js"></script>
 <link rel="stylesheet" href="./lgcc-header.css"><link rel="stylesheet" href="./lgcc-cards.css"></head>
 <body>
@@ -38,13 +38,21 @@
         <p class="eyebrow">Lebanon, Tennessee · Est. 1951</p>
         <h1 id="club-title">Lebanon Golf &amp;<br> Country Club</h1>
         <p>A private nine-hole golf and country club in Lebanon, Tennessee.</p>
-        <p><strong><a href="./membership#full-membership-admissions">Full Membership is at capacity.</a> Social and Dining memberships are available.</strong></p>
-        <a class="button" href="./membership">Explore Membership</a>
       </div>
     </section>
 
     <div class="wrap">
       <div class="features home-features">
+        <a class="lgcc-card home-membership-card" href="./membership" aria-labelledby="home-membership-title" aria-describedby="home-membership-availability">
+          <div>
+            <h2 id="home-membership-title">Explore Membership</h2>
+            <p id="home-membership-availability">
+              <strong>Full Membership is at capacity.</strong>
+              <span>Social and Dining memberships are available.</span>
+            </p>
+          </div>
+          <span class="home-membership-arrow" aria-hidden="true">→</span>
+        </a>
         <section class="lgcc-card lgcc-card--accent" id="dining">
           <h2>Sammy’s at The Club</h2>
           <p>Sammy’s is the club’s restaurant. Beginning January 1, 2027, club membership is required to dine at Sammy’s. Dining Membership is available.</p>
