@@ -99,13 +99,15 @@ footer a { font-weight: 700; }
 }
 
 
+.full-membership { grid-column: 1 / -1; }
+.full-membership h3 { margin-block: 1rem .4rem; }
 .membership-card h2 { font-size: clamp(1.4rem, 2vw, 1.75rem); }
 .membership-card p { margin: 0; }
 .membership-card p + p { margin-top: .65rem; }
 .membership-card .phone { white-space: nowrap; font-weight: 700; }
 
 @media (min-width: 850px) {
-  .membership-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .membership-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 720px) {
