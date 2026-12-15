@@ -171,3 +171,28 @@ body .footer-layout.lgcc-card {
   color: white;
 }
 .footer-layout a { color: var(--gold); }
+
+body .home-membership-card.lgcc-card {
+  --lgcc-card-background: var(--green);
+  --lgcc-card-border: #355448;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #fffdf6;
+  text-decoration: none;
+}
+.home-membership-card h2 { color: var(--gold); }
+.home-membership-card p span { display: block; }
+.home-membership-card:hover h2 { text-decoration: underline; }
+.home-membership-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 1.35rem;
+}
