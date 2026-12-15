@@ -3,7 +3,7 @@ import {parseCsvRows} from './csv-rows.js';
 const rosterFields=['membership_number','first_name','last_name','membership_role'];
 const menuFields=['name','category','price'];
 
-export const parseRosterCsv=source=>parseRecords(source,rosterFields,['household_name']);
+export const parseRosterCsv=source=>parseRecords(source,rosterFields,['household_name','email']);
 export const parseMenuCsv=source=>parseRecords(source,menuFields,['description']);
 
 function parseRecords(source,required,optional) {
@@ -26,8 +26,8 @@ function parseRecords(source,required,optional) {
 export function openMembershipImport(db,openEditor,closeEditor,refresh) {
   return openImport(db,openEditor,closeEditor,refresh,{
     back:'‹ Membership',title:'Import membership roster',template:'LGCC-roster-template',
-    explanation:'Upload a CSV with one person per row. Existing records are kept. New people start without a linked login.',
-    columns:[...rosterFields,'household_name'],parse:parseRosterCsv,rpc:'import_membership_roster',noun:'person',plural:'people',
+    explanation:'Upload a CSV with one person per row. Existing records are kept. To prepare setup emails afterward, include the primary member’s address in the optional email column and reuse this CSV in Member setup emails.',
+    columns:[...rosterFields,'household_name','email'],parse:parseRosterCsv,rpc:'import_membership_roster',noun:'person',plural:'people',
     summary:row=>[row.first+' '+row.last,'Member #'+row.number+' · '+row.role],
     added:row=>row.household_action==='new'?'New household and person':'Add person'
   });
