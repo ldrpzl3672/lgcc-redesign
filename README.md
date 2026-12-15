@@ -150,6 +150,12 @@ Native account setup now covers creating a login, requesting password recovery, 
 
 Staff can open a dedicated registration roster from the event editor, search members and teams, check in registered players, undo a check-in, and cancel an individual or team entry before the event starts. Staff cancellation clears attendance and promotes the next eligible waitlisted entry when a spot opens. Attendance is protected by event staff permissions and removed when its test event is deleted.
 
+### Member and staff access
+
+In Membership, select a household and use **Edit access** on a person, or set access when adding a household member. Membership type applies to the household. Admin boxes apply to that person and can only be changed by a Super Admin. Social rounds are arranged through the Pro Shop. Dining Membership excludes member golf check-in.
+
+Super Admins can create department-only usernames for employees who do not have a membership in **System Settings → Shared staff logins**. Shared accounts can be created for Pro Shop, Restaurant, Pool, or LGA, and sign in through the normal admin page.
+
 ### Member account setup
 
 Import the roster first, leaving member numbers as text to preserve leading zeros. The optional `email` column is used when the office reuses the CSV for setup emails. Membership → Member setup emails prepares a single email or a batch. Open individual drafts or download the generated emails for mail merge. The batch accepts either the roster CSV or a two-column `membership_number,email` file.
