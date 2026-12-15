@@ -5,13 +5,13 @@ export function openSharedStaffLogins(db, openEditor, closeEditor) {
     <h3>Shared staff logins</h3>
     <p>Create a username and password for staff who do not have a club membership. Each login opens one department.</p>
     <form>
-      <label>Department<select name="department" required>
+      <label for="shared-staff-department">Department</label><select id="shared-staff-department" name="department" required>
         <option value="">Choose a department</option>
         <option value="restaurant">Restaurant</option>
         <option value="pro_shop">Pro Shop</option>
         <option value="pool">Pool</option>
         <option value="lga">LGA</option>
-      </select></label>
+      </select>
       <label>Username<input name="username" placeholder="rest9999" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="4" maxlength="32" pattern="[a-zA-Z][a-zA-Z0-9_\u005C-]{3,31}" required></label>
       <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
       <button type="button" data-generate>Generate a password</button>
