@@ -57,9 +57,18 @@ export function connectMemberGolf(db, openPage, closePage) {
         return;
       }
 
-      const membership = result(await db.from('memberships').select('id').eq('id', person.membership_id).eq('active', true).maybeSingle());
+      const membership = result(await db.from('memberships').select('id,membership_type').eq('id', person.membership_id).eq('active', true).maybeSingle());
       if (!membership) {
         status.textContent = 'Your membership is inactive or unavailable. Contact the club office.';
+        return;
+      }
+      const tier = membership.membership_type?.trim().toLowerCase().replace(/ membership$/, '');
+      if (tier === 'dining') {
+        status.textContent = 'Dining Membership does not include member golf access.';
+        return;
+      }
+      if (tier === 'social') {
+        status.textContent = 'Please arrange your Social Membership round through the Pro Shop.';
         return;
       }
       if (name === 'Golf') await golf(resumeSetup);
