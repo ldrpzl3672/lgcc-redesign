@@ -27,34 +27,47 @@ export function parseInvitationCsv(source) {
 
 export function openMemberInvitations(db, openEditor, closeEditor, { membershipNumber = '' } = {}) {
   const panel = document.createElement('section');
-  panel.className = 'full-editor';
-  panel.innerHTML = `<button type="button" data-back>‹ Membership</button>
-    <h3>Member setup emails</h3>
-    <p>Send a one-time setup link directly to a primary member. Links expire after seven days.</p>
-    <p role="status" data-status>Checking the club email connection…</p>
-    <fieldset class="member-access-options" data-controls disabled>
-      <legend>Send setup emails</legend>
-      <form>
-        <label>Membership number<input name="number" maxlength="40" required></label>
-        <label>Primary member email<input name="email" type="email" maxlength="254" required></label>
+  panel.className = 'full-editor member-setup-editor';
+  panel.innerHTML = `<div class="member-setup-heading">
+      <button type="button" data-back>‹ Membership</button>
+      <h3>Member setup emails</h3>
+      <p>Send a one-time link so a primary member can set their password. Links expire after seven days.</p>
+      <p class="member-setup-quota" data-quota hidden></p>
+    </div>
+    <fieldset class="member-setup-controls" aria-label="Send setup emails" data-controls disabled>
+      <form class="lgcc-card member-setup-card" data-single>
+        <h4>Send one invitation</h4>
+        <div class="member-setup-fields">
+          <label>Membership number<input name="number" maxlength="40" required></label>
+          <label>Primary member email<input name="email" type="email" maxlength="254" autocomplete="off" required></label>
+        </div>
+        <label class="member-setup-check"><input type="checkbox" name="resend"> Replace an existing setup link</label>
         <button type="submit">Send setup email</button>
       </form>
-      <form>
-        <label>Setup email CSV<input name="csv" type="file" accept=".csv,text/csv" required></label>
-        <p>Use columns membership_number and email, or the roster CSV with an email column.</p>
-        <button type="submit">Send setup emails from CSV</button>
-      </form>
-      <label class="closed-toggle"><input type="checkbox" data-resend> Send replacements to members who already have a link</label>
-      <button type="button" data-pending>Send to members awaiting setup</button>
+      <details class="lgcc-card member-setup-card member-setup-bulk">
+        <summary>Bulk invitations</summary>
+        <div class="member-setup-bulk-body">
+          <label class="member-setup-check"><input type="checkbox" data-bulk-resend> Replace existing setup links</label>
+          <button type="button" data-pending>Send to members awaiting setup</button>
+          <form data-batch>
+            <label>Setup email CSV<input name="csv" type="file" accept=".csv,text/csv" aria-describedby="member-setup-csv-hint" required></label>
+            <p id="member-setup-csv-hint">Include the membership_number and email columns.</p>
+            <button type="submit">Send setup emails from CSV</button>
+          </form>
+        </div>
+      </details>
     </fieldset>
-    <div data-results></div>`;
-  const [single, batch] = panel.querySelectorAll('form');
+    <p role="status" data-status>Checking the club email connection…</p>
+    <div class="member-setup-results" data-results></div>`;
+  const single = panel.querySelector('[data-single]');
+  const batch = panel.querySelector('[data-batch]');
+  const quota = panel.querySelector('[data-quota]');
   const status = panel.querySelector('[data-status]');
   const results = panel.querySelector('[data-results]');
   const controls = panel.querySelector('[data-controls]');
   const back = panel.querySelector('[data-back]');
   const pending = panel.querySelector('[data-pending]');
-  const resend = panel.querySelector('[data-resend]');
+  const bulkResend = panel.querySelector('[data-bulk-resend]');
   single.elements.number.value = membershipNumber;
   back.onclick = () => closeEditor(panel);
   openEditor(panel);
@@ -89,15 +102,15 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
     try {
       const connection = await call({ action: 'status' });
       controls.disabled = !connection?.configured;
-      status.textContent = connection?.dailyLimit
-        ? 'Gmail sends up to ' + connection.dailyLimit + ' setup emails in a rolling 24-hour period.'
-        : connection?.configured ? '' : 'The club email sender needs to be connected before invitations can be sent.';
+      quota.hidden = !connection?.dailyLimit;
+      if (!quota.hidden) quota.textContent = 'Up to ' + connection.dailyLimit + ' invitations per rolling 24 hours.';
+      status.textContent = connection?.configured ? '' : 'The club email sender needs to be connected before invitations can be sent.';
     } catch (error) { status.textContent = error.message; }
   }
 
   single.onsubmit = event => {
     event.preventDefault();
-    void processEmails(async () => [{ number: single.elements.number.value.trim(), email: single.elements.email.value.trim() }]);
+    void processEmails(async () => [{ number: single.elements.number.value.trim(), email: single.elements.email.value.trim() }], single.elements.resend.checked);
   };
   batch.onsubmit = event => {
     event.preventDefault();
@@ -105,19 +118,18 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
       const file = batch.elements.csv.files[0];
       if (!file || file.size > 256000) throw new Error('Choose a CSV smaller than 256 KB.');
       return parseInvitationCsv(await file.text());
-    });
+    }, bulkResend.checked);
   };
   pending.onclick = () => {
     void processEmails(async replaceExisting => {
       const { data, error } = await db.rpc('list_pending_member_setup', { p_include_prepared: replaceExisting });
       if (error) throw error;
       return data;
-    });
+    }, bulkResend.checked);
   };
 
-  async function processEmails(getRecipients) {
+  async function processEmails(getRecipients, replaceExisting) {
     if (controls.disabled) return;
-    const replaceExisting = resend.checked;
     controls.disabled = back.disabled = true;
     results.replaceChildren();
     status.textContent = 'Finding recipients…';
