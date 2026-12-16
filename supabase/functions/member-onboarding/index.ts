@@ -91,7 +91,7 @@ Deno.serve(async req => {
     if (body.action !== "setup" || typeof body.token !== "string" || !/^[a-f0-9]{64}$/.test(body.token)) {
       return reply({ message: "This setup link is invalid." }, 400);
     }
-    if (body.password.length < 12) return reply({ message: "Use at least 12 characters." }, 400);
+    if (body.password.length < 8) return reply({ message: "Use at least 8 characters." }, 400);
     const hash = await tokenHash(body.token);
     const attempt = crypto.randomUUID();
     const params = { p_hash: hash, p_attempt: attempt };

@@ -21,9 +21,9 @@ export function openPasswordSetup(db, token, openPage, onReady) {
     <p data-username hidden></p>
     <p data-link-status role="status">Checking your setup link…</p>
     <form hidden>
-      <label>New password<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
-      <label>Confirm password<input name="confirmation" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
-      <p>Use at least 12 characters.</p>
+      <label>New password<input name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+      <label>Confirm password<input name="confirmation" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+      <p>Use at least 8 characters.</p>
       <p role="status"></p>
       <button type="submit">Set password</button>
     </form>`;
