@@ -162,7 +162,9 @@ In **Administration → Membership**, choose **Add primary member** to create th
 
 **Import primary members CSV** offers a template with member number, first name, last name, email, cell phone and membership type. Keep leading zeros in member numbers. Review each member’s access checkboxes before importing. A batch can contain up to 250 primary members and rolls back if any row cannot be saved.
 
-**Member setup emails** can prepare email drafts in bulk from the pending setup list. Open individual drafts or download the CSV for mail merge. Select the option to include members with current links only when issuing replacements. Each link lasts seven days and works once. It shows the reserved username and lets the member choose a password, then returns them to sign-in.
+**Member setup emails** sends invitations directly using the pending setup list, a CSV, or a single member number. Use the replacement option to send a new link for a member with a current invitation. Each link is valid for seven days and works once. It shows the reserved username, lets the member choose a password, and returns them to sign-in.
+
+The `member-setup-email` Edge Function requires `RESEND_API_KEY` and `LGCC_SETUP_FROM` in the LGCC-Member Edge Function secrets. Use an address on a domain verified for sending with Resend. The admin screen enables sending when both secrets are present. An accepted email means the provider accepted the send request. The pending list retains failed attempts, and retries within the provider’s idempotency window reuse the same link and delivery ID.
 
 ### Restaurant menu import
 
