@@ -163,3 +163,16 @@ export function openChangePassword(db, openPage, onBack) {
 
   openPage(page);
 }
+
+export async function signOutToPublicSite(db, button, reportError) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const { error } = await db.auth.signOut();
+    if (error) throw error;
+    window.location.replace('/');
+  } catch {
+    button.disabled = false;
+    reportError('Could not sign out. Please try again.');
+  }
+}
