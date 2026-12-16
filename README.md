@@ -221,3 +221,23 @@ group they do not own. The Bylaws & Rules screen opens separate, mobile-readable
 pages. The source is the club-supplied handbook PDF. Its four blank print pages
 are omitted, and the bylaws contents use section navigation in place of print
 page numbers. Document content stays in the private LGCC database.
+
+### Gmail delivery for member setup
+
+The preview accepts a dedicated, authenticated Apps Script delivery endpoint
+using the existing club Gmail sender. Deploy
+`integrations/google-apps-script/lgcc-membership-mail.gs` in a separate Apps
+Script project owned by that mailbox. Set its script property
+`LGCC_GMAIL_SETUP_SECRET` to a random secret of at least 32 characters.
+Deploy as a web app that executes as its owner and accepts requests from
+Supabase. Add that same secret and `LGCC_GMAIL_SETUP_URL` (the published
+`/exec` URL) as Supabase Edge Function secrets. The Gmail sender needs
+Google's mail-sending permission. Its existing golf-results deployment is
+independent.
+
+The sender caps attempts at 100 per rolling 24 hours and checks Google's
+remaining recipient quota before each send. Membership Admin stops a batch
+when that quota is reached. Run the pending list again after the reset to
+continue; accepted invitations are skipped. Start with one selected member
+before using the bulk action. If Apps Script cannot confirm an attempt,
+check the sending mailbox before asking Membership Admin to issue a new link.

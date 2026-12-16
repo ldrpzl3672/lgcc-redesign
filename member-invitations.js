@@ -20,7 +20,7 @@ export function parseInvitationCsv(source) {
     numbers.add(row[number].toLowerCase());
     recipients.push({ number: row[number], email: row[email] });
   }
-  if (!recipients.length || recipients.length > 250) throw new Error('Use a file with 1–250 primary members.');
+  if (!recipients.length || recipients.length > 1000) throw new Error('Use a file with 1–1000 primary members.');
   return recipients;
 }
 
@@ -59,6 +59,19 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
   back.onclick = () => closeEditor(panel);
   openEditor(panel);
   void checkConnection();
+  if (membershipNumber) void prefillEmail();
+
+  async function prefillEmail() {
+    try {
+      const { data } = await db.rpc('list_pending_member_setup', { p_include_prepared: true });
+      const member = data?.find(row => row.number === membershipNumber);
+      if (member && single.elements.number.value === membershipNumber && !single.elements.email.value) {
+        single.elements.email.value = member.email;
+      }
+    } catch {
+      // The office can still enter the address manually.
+    }
+  }
 
   async function call(body) {
     const { data, error } = await db.functions.invoke('member-setup-email', { body });
@@ -66,6 +79,7 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
       const response = await error.context?.json?.().catch(() => null);
       const failure = new Error(response?.message || 'Could not reach the email service.');
       failure.status = error.context?.status;
+      failure.code = response?.code;
       throw failure;
     }
     return data;
@@ -75,7 +89,9 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
     try {
       const connection = await call({ action: 'status' });
       controls.disabled = !connection?.configured;
-      status.textContent = connection?.configured ? '' : 'The club email sender needs to be connected before invitations can be sent.';
+      status.textContent = connection?.dailyLimit
+        ? 'Gmail sends up to ' + connection.dailyLimit + ' setup emails in a rolling 24-hour period.'
+        : connection?.configured ? '' : 'The club email sender needs to be connected before invitations can be sent.';
     } catch (error) { status.textContent = error.message; }
   }
 
@@ -122,7 +138,7 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
           try {
             outcome = await call(body);
           } catch (error) {
-            if (error.status !== 429) throw error;
+            if (error.status !== 429 || error.code === 'daily_limit') throw error;
             await new Promise(resolve => setTimeout(resolve, 1500));
             outcome = await call(body);
           }
@@ -135,6 +151,11 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
               ? 'A setup email was already sent.' : 'Select the replacement option to send a new link.');
           }
         } catch (error) {
+          if (error.code === 'daily_limit') {
+            status.textContent = totals.accepted + ' accepted · ' + totals.skipped + ' skipped · '
+              + totals.failed + ' failed · ' + (recipients.length - index) + ' deferred. ' + error.message;
+            return;
+          }
           totals.failed++;
           line.textContent = 'Member #' + recipient.number + ' · ' + error.message;
         }

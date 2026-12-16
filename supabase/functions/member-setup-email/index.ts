@@ -13,6 +13,11 @@ const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
 const from = Deno.env.get("LGCC_SETUP_FROM");
 const mailKey = Deno.env.get("RESEND_API_KEY");
+const gmailEndpoint = Deno.env.get("LGCC_GMAIL_SETUP_URL")?.trim();
+const gmailSecret = Deno.env.get("LGCC_GMAIL_SETUP_SECRET");
+const gmailConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(gmailEndpoint || "")
+  && Boolean(gmailSecret && gmailSecret.length >= 32);
+const configured = gmailEndpoint || gmailSecret ? gmailConfigured : Boolean(from && mailKey);
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(url, serviceKey, options);
 const encoder = new TextEncoder();
@@ -42,8 +47,8 @@ Deno.serve(async req => {
     const allowed = await caller.rpc("can_send_member_setup_email");
     if (allowed.data !== true) return reply({message:"Membership office access is required."},403);
     const body = await req.json();
-    if (body?.action === "status") return reply({configured:Boolean(from && mailKey)});
-    if (!from || !mailKey) return reply({message:"The club email sender has not been connected."},503);
+    if (body?.action === "status") return reply({configured,dailyLimit:gmailConfigured ? 100 : null});
+    if (!configured) return reply({message:"The club email sender has not been connected."},503);
     if (body?.action !== "send" || typeof body.number !== "string" || !body.number.trim()
         || body.number.length>40 || typeof body.email !== "string" || body.email.length>254) {
       return reply({message:"Enter a member number and email address."},400);
@@ -61,27 +66,49 @@ Deno.serve(async req => {
     const token = mail.id === id ? candidate : await secretToken(mail.id);
     if (await tokenHash(token) !== mail.hash) return reply({message:"This invitation could not be retried. Contact the club office."},503);
     const link = origin + "/members#member-setup=" + token;
-    const message = await fetch("https://api.resend.com/emails", {
-      method:"POST",
-      headers:{
-        Authorization:"Bearer " + mailKey,
-        "Content-Type":"application/json",
-        "Idempotency-Key":"lgcc-member-setup/" + mail.id
-      },
-      body:JSON.stringify({
-        from,
-        to:[mail.email],
-        subject:"Set up your LGCC member account",
-        text:"Your LGCC username is " + mail.username + ".\n\nUse this one-time link to choose your password. The link expires seven days after it was prepared.\n\n" + link
-      }),
-      signal:AbortSignal.timeout(12000)
-    });
-    if (!message.ok) {
-      const status = message.status;
-      return reply({
-        message: status===429 ? "The email service is busy. Retry this invitation shortly."
-          : "The email service did not accept this invitation. Check the sender configuration or try again."
-      },status===429?429:502);
+    const subject = "Set up your LGCC member account";
+    const text = "Your LGCC username is " + mail.username + ".\n\nUse this one-time link to choose your password. The link expires seven days after it was prepared.\n\n" + link;
+    if (gmailConfigured) {
+      const delivery = await fetch(gmailEndpoint, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({secret:gmailSecret,id:mail.id,to:mail.email,username:mail.username,link}),
+        signal: AbortSignal.timeout(12000)
+      });
+      const result = await delivery.json();
+      if (!delivery.ok || result.state !== "accepted") {
+        if (result.state === "daily_limit") {
+          return reply({code:"daily_limit",message:"The Gmail sending limit has been reached. Send the rest after the quota resets."},429);
+        }
+        if (result.state === "review") {
+          return reply({message:"Gmail could not confirm this delivery. Check the sender's Sent mail before reissuing the invitation."},503);
+        }
+        return reply({message:"The Gmail sender did not accept this invitation. Try again shortly or check the sender configuration."},502);
+      }
+    } else {
+      const message = await fetch("https://api.resend.com/emails", {
+        method:"POST",
+        headers:{
+          Authorization:"Bearer " + mailKey,
+          "Content-Type":"application/json",
+          "Idempotency-Key":"lgcc-member-setup/" + mail.id
+        },
+        body:JSON.stringify({
+          from,
+          to:[mail.email],
+          subject,
+          text
+        }),
+        signal:AbortSignal.timeout(12000)
+      });
+      if (!message.ok) {
+        const status = message.status;
+        return reply({
+          message: status===429 ? "The email service is busy. Retry this invitation shortly."
+            : "The email service did not accept this invitation. Check the sender configuration or try again."
+        },status===429?429:502);
+      }
+
     }
 
     const saved = await admin.rpc("accept_member_setup_email",{p_delivery:mail.id});
