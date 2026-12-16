@@ -156,15 +156,15 @@ In Membership, select a household and use **Edit access** on a person, or set ac
 
 Super Admins can create department-only usernames for employees who do not have a membership in **System Settings → Shared staff logins**. Shared accounts can be created for Pro Shop, Restaurant, Pool, or LGA, and sign in through the normal admin page.
 
-### Member account setup
+### Primary member entry and account setup
 
-Import the roster first, leaving member numbers as text to preserve leading zeros. The optional `email` column is used when the office reuses the CSV for setup emails. Membership → Member setup emails prepares a single email or a batch. Open individual drafts or download the generated emails for mail merge. The batch accepts either the roster CSV or a two-column `membership_number,email` file.
+In **Administration → Membership**, choose **Add primary member** to create the member and their household in one step. The household takes the primary member’s last name. The form records contact details, one membership type and individual admin access. The member number is treated as text and the username is reserved as soon as the record is created.
 
-Each invited household uses its primary member’s account. Usernames use the first three letters of the primary member’s last name and the membership number. Setup links expire after seven days and work once. The member chooses a password before the login is linked. Reissuing an unused link replaces the older one. Existing accounts can continue signing in with their email.
+**Import primary members CSV** offers a template with member number, first name, last name, email, cell phone and membership type. Keep leading zeros in member numbers. Review each member’s access checkboxes before importing. A batch can contain up to 250 primary members and rolls back if any row cannot be saved.
 
-### Club office roster import
+**Member setup emails** can prepare email drafts in bulk from the pending setup list. Open individual drafts or download the CSV for mail merge. Select the option to include members with current links only when issuing replacements. Each link lasts seven days and works once. It shows the reserved username and lets the member choose a password, then returns them to sign-in.
 
-Administration → Membership → Import roster CSV offers a template and a preview before adding people. The required columns are membership_number, first_name, last_name and membership_role, with optional household_name and email. Member numbers are treated as text to preserve leading zeros. A file can contain up to 250 people. Imports add households and unlinked people, keep exact existing entries and flag conflicts. Applying a stale preview fails, and a failed import changes no records. The tests used an isolated rollback transaction.
+### Restaurant menu import
 
 Administration → Restaurant → Menu Management → Import menu CSV offers a template containing name, category, price and optional description. Use an existing category and a decimal price. The preview keeps exact matches and flags duplicate names, unknown categories and conflicting existing prices or descriptions. New items are added unpublished, so staff review and publish them through Menu Management. Both import tests used rollback-only records.
 
