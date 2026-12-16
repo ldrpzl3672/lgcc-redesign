@@ -82,3 +82,84 @@ export function openPasswordSetup(db, token, openPage, onReady) {
     }
   }
 }
+
+export function openChangePassword(db, openPage, onBack) {
+  const page = document.createElement('section');
+  page.className = 'member-account';
+  page.innerHTML = `<div class="lgcc-card-header">
+      <button type="button" data-password-back>← My Account</button>
+      <h2>Change Password</h2>
+    </div>
+    <form class="account-panel">
+      <label>Current password<input name="current" type="password" autocomplete="current-password" required></label>
+      <label>New password<input name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+      <label>Confirm new password<input name="confirmation" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+      <p>Use at least 8 characters.</p>
+      <p role="status"></p>
+      <button type="submit">Change password</button>
+    </form>
+    <div class="account-panel" data-password-success hidden>
+      <p role="status">Your password has been changed.</p>
+      <button type="button" data-password-done>Back to My Account</button>
+    </div>`;
+  const form = page.querySelector('form');
+  const status = form.querySelector('[role="status"]');
+  const submit = form.querySelector('button');
+  const back = page.querySelector('[data-password-back]');
+  const done = page.querySelector('[data-password-done]');
+  back.onclick = done.onclick = () => onBack(page);
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const { current, password, confirmation } = form.elements;
+    if (password.value !== confirmation.value) {
+      status.textContent = 'The new passwords must match.';
+      return;
+    }
+    if (password.value === current.value) {
+      status.textContent = 'Choose a password different from your current one.';
+      return;
+    }
+
+    const currentPassword = current.value;
+    const newPassword = password.value;
+    submit.disabled = back.disabled = true;
+    status.textContent = 'Changing your password…';
+    try {
+      const { data: { user }, error: userError } = await db.auth.getUser();
+      if (userError || !user?.email) {
+        status.textContent = 'Sign in again to change your password.';
+        return;
+      }
+      const verified = await db.auth.signInWithPassword({ email: user.email, password: currentPassword });
+      if (verified.error || verified.data.user?.id !== user.id) {
+        status.textContent = verified.error?.code === 'invalid_credentials'
+          ? 'The current password is incorrect.'
+          : verified.error?.status === 429
+            ? 'Too many attempts. Wait a few minutes and try again.'
+            : 'Could not verify your current password. Try again.';
+        return;
+      }
+      const { error } = await db.auth.updateUser({
+        password: newPassword, current_password: currentPassword
+      });
+      if (error) {
+        status.textContent = error.code === 'weak_password'
+          ? 'Choose a stronger password and try again.'
+          : 'Could not change your password. Try again or contact the club office.';
+        return;
+      }
+      form.reset();
+      form.hidden = true;
+      page.querySelector('[data-password-success]').hidden = false;
+      done.focus();
+    } catch {
+      status.textContent = 'Could not reach the password service. Try again.';
+    } finally {
+      submit.disabled = back.disabled = false;
+    }
+  };
+
+  openPage(page);
+}
