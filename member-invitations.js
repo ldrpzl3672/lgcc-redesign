@@ -55,6 +55,11 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
       <p>Use columns membership_number and email, or the full roster CSV with an email column.</p>
       <button type="submit">Prepare emails from CSV</button>
     </form>
+    <fieldset class="member-access-options">
+      <legend>Members awaiting setup</legend>
+      <label class="closed-toggle"><input type="checkbox" data-include-prepared> Include members with a current link and replace their previous link</label>
+      <button type="button" data-pending>Prepare bulk setup emails</button>
+    </fieldset>
     <p role="status"></p>
     <button type="button" data-export hidden>Download prepared emails CSV</button>
     <div data-results></div>`;
@@ -63,6 +68,7 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
   const results = panel.querySelector('[data-results]');
   const exportButton = panel.querySelector('[data-export]');
   const back = panel.querySelector('[data-back]');
+  const pending = panel.querySelector('[data-pending]');
   single.elements.number.value = membershipNumber;
   let messages = [];
   back.onclick = () => closeEditor(panel);
@@ -78,6 +84,25 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
       await prepare(parseInvitationCsv(await file.text()));
     } catch (error) { status.textContent = error.message; }
   };
+  pending.onclick = async () => {
+    pending.disabled = true;
+    status.textContent = 'Finding memberships awaiting setup…';
+    try {
+      const { data, error } = await db.rpc('list_pending_member_setup', {
+        p_include_prepared: panel.querySelector('[data-include-prepared]').checked
+      });
+      if (error) throw error;
+      if (!data?.length) {
+        status.textContent = 'No memberships are waiting for a setup email in this selection.';
+        return;
+      }
+      await prepare(data);
+    } catch (error) {
+      status.textContent = error.message || 'Could not load the pending membership list.';
+    } finally {
+      pending.disabled = false;
+    }
+  };
   exportButton.onclick = () => {
     const lines = [['email', 'username', 'subject', 'body', 'setup_link'], ...messages.map(message =>
       [message.email, message.username, message.subject, message.body, message.link])];
@@ -90,7 +115,7 @@ export function openMemberInvitations(db, openEditor, closeEditor, { membershipN
   };
 
   async function prepare(recipients) {
-    const buttons = [...panel.querySelectorAll('form button'), back];
+    const buttons = [...panel.querySelectorAll('form button'), pending, back];
     buttons.forEach(button => { button.disabled = true; });
     results.replaceChildren();
     messages = [];
