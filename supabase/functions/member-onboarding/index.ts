@@ -100,6 +100,9 @@ Deno.serve(async req => {
     if (!invite) return reply({ message: "This setup link has expired, was already used, or is being used now." }, 400);
 
     try {
+      if (body.password.toLowerCase() === invite.username.toLowerCase()) {
+        return reply({ message: "Choose a password that differs from your username." }, 400);
+      }
       // A retry can recover an Auth user from a previous attempt only when its
       // server-assigned membership marker matches this invitation.
       const credentials = { password: body.password, email_confirm: true };
