@@ -224,20 +224,22 @@ page numbers. Document content stays in the private LGCC database.
 
 ### Gmail delivery for member setup
 
-The preview accepts a dedicated, authenticated Apps Script delivery endpoint
-using the existing club Gmail sender. Deploy
-`integrations/google-apps-script/lgcc-membership-mail.gs` in a separate Apps
-Script project owned by that mailbox. Set its script property
-`LGCC_GMAIL_SETUP_SECRET` to a random secret of at least 32 characters.
-Deploy as a web app that executes as its owner and accepts requests from
-Supabase. Add that same secret and `LGCC_GMAIL_SETUP_URL` (the published
-`/exec` URL) as Supabase Edge Function secrets. The Gmail sender needs
-Google's mail-sending permission. Its existing golf-results deployment is
-independent.
+The LGCC preview uses a dedicated web deployment of
+`integrations/google-apps-script/lgcc-membership-mail.gs`, owned by the club's
+Golf Event Results mailbox. Keep its existing golf-results deployment separate.
+In the LGCC Supabase Vault, `lgcc_member_setup_gmail_url` holds the membership
+script's published `/exec` URL. The Edge Function generates and stores a
+private signing key in Vault. Only the service role can access that key.
 
-The sender caps attempts at 100 per rolling 24 hours and checks Google's
-remaining recipient quota before each send. Membership Admin stops a batch
-when that quota is reached. Run the pending list again after the reset to
-continue; accepted invitations are skipped. Start with one selected member
-before using the bulk action. If Apps Script cannot confirm an attempt,
-check the sending mailbox before asking Membership Admin to issue a new link.
+Fetch the public modulus from the Edge Function's `?gmail=public-key` endpoint
+and place it in the script property `LGCC_GMAIL_PUBLIC_MODULUS`. The Google
+script verifies the signature and expiration of each request before using
+MailApp. Publishing a new script version with the same access and scopes
+preserves the existing deployment URL and mailing authorization.
+
+The script caps attempts at 100 per rolling 24 hours and checks Google's
+remaining recipient quota before each send. Membership Admin stops the batch
+when the quota is reached. Run the pending list after the reset to continue.
+Accepted invitations are skipped. Start with one selected member before using
+the bulk action. If Apps Script cannot confirm an attempt, check the sending
+mailbox before reissuing the invitation.

@@ -4,17 +4,24 @@ const RETENTION_MS = 8 * 24 * 60 * 60 * 1000;
 
 function doPost(event) {
   const properties = PropertiesService.getScriptProperties();
-  const secret = properties.getProperty("LGCC_GMAIL_SETUP_SECRET");
   let request;
   try {
-    request = JSON.parse(event.postData.contents);
+    const envelope = JSON.parse(event.postData.contents);
+    if (!verifySignature(envelope)) return respond("denied");
+    request = JSON.parse(envelope.payload);
   } catch {
     return respond("invalid");
   }
 
-  if (!secret || secret.length < 32 || !equalSecrets(secret, request && request.secret)) {
+  const now = Date.now();
+  if (!Number.isSafeInteger(request.expires) || request.expires < now || request.expires > now + 180000) {
     return respond("denied");
   }
+  if (request.action === "health") {
+    MailApp.getRemainingDailyQuota();
+    return respond("ready");
+  }
+  if (request.action !== "send") return respond("invalid");
 
   const { id, to, username, link } = request;
   if (typeof id !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)
@@ -68,13 +75,31 @@ function doPost(event) {
   }
 }
 
-function equalSecrets(expected, provided) {
-  if (typeof provided !== "string" || provided.length !== expected.length) return false;
-  let difference = 0;
-  for (let i = 0; i < expected.length; i++) {
-    difference |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
-  }
-  return difference === 0;
+// Verify the full 2048-bit PKCS#1 v1.5 SHA-256 encoded message against
+// the public key issued by LGCC-Member. The private key stays in Supabase.
+function verifySignature(envelope) {
+  if (!envelope || typeof envelope.payload !== "string" || envelope.payload.length > 2048
+      || typeof envelope.signature !== "string" || !/^[a-f0-9]{512}$/.test(envelope.signature)) return false;
+
+  const publicKey = PropertiesService.getScriptProperties().getProperty("LGCC_GMAIL_PUBLIC_MODULUS") || "";
+  if (!/^[A-Za-z0-9_-]{342}$/.test(publicKey)) return false;
+  const modulus = BigInt("0x" + bytesToHex(Utilities.base64DecodeWebSafe(publicKey + "==")));
+  const signature = BigInt("0x" + envelope.signature);
+  if (signature >= modulus) return false;
+
+  // Square-and-multiply for the fixed public exponent 65537 (2^16 + 1).
+  let verified = signature;
+  for (let i = 0; i < 16; i++) verified = (verified * verified) % modulus;
+  verified = (verified * signature) % modulus;
+
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, envelope.payload, Utilities.Charset.UTF_8);
+  const digestInfo = "3031300d060960864801650304020105000420" + bytesToHex(digest);
+  const padded = "0001" + "ff".repeat(256 - 3 - digestInfo.length / 2) + "00" + digestInfo;
+  return verified.toString(16).padStart(512, "0") === padded;
+}
+
+function bytesToHex(bytes) {
+  return bytes.map(byte => (byte & 255).toString(16).padStart(2, "0")).join("");
 }
 
 function respond(state) {
