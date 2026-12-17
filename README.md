@@ -254,6 +254,7 @@ with leading zeros. The import reads the file in the browser.
 
 Existing member numbers are listed as skipped and keep their current access.
 Review the editable contact fields and choose Full, Social, or Dining for
-each new member. Super Admins can set department permissions in the same
+each new member. If the roster has no membership type, set the exceptions first
+and use **Set blank membership types to Full** to finish the rest. Super Admins can set department permissions in the same
 review. Import commits up to 500 records in one transaction. Member setup
 invitations are sent separately from the setup email page.

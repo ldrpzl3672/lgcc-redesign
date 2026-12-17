@@ -1,7 +1,7 @@
 import { parseCsvRows } from './csv-rows.js';
 import { addMemberAccessFields, membershipLevel } from './member-access.js';
 
-const columns = ['membership_number','first_name','last_name','email','cell_phone','membership_type'];
+const columns = ['membership_number','first_name','last_name','email','cell_phone'];
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -13,9 +13,9 @@ const headings = {
   membership_number: ['membernumber','membershipnumber','memberno','membershipno','memberid','membershipid','accountnumber','accountno'],
   first_name: ['firstname','givenname'],
   last_name: ['lastname','surname','familyname'],
-  full_name: ['name','membername','fullname','primarymember','primarymembername','memberfullname'],
+  full_name: ['name','membername','fullname','primarymember','primarymembername','memberfullname','customer','customername','displayname'],
   email: ['email','emailaddress','memberemail','primaryemail'],
-  cell_phone: ['phone','phonenumber','cell','cellphone','cellphonenumber','mobile','mobilephone','mobilephonenumber','telephone'],
+  cell_phone: ['phone','phonenumber','cell','cellphone','cellphonenumber','mobile','mobilephone','mobilephonenumber','telephone','mainphone','primaryphone'],
   membership_type: ['membershiptype','membershiplevel','membertype','membership']
 };
 
@@ -151,6 +151,10 @@ export function openPrimaryMembers(db, openEditor, closeEditor, canManageAdmin, 
     const tools = element('div');
     tools.className = 'primary-import-tools';
     tools.innerHTML = '<label>Find a member<input type="search" data-find-member placeholder="Name or member number"></label><label class="closed-toggle"><input type="checkbox" data-missing-level> Needs membership type</label>';
+    const fillFull = element('button','Set blank membership types to Full');
+    fillFull.type = 'button';
+    fillFull.disabled = true;
+    tools.append(fillFull);
     const progress = element('p');
     progress.setAttribute('role','status');
     const skipped = element('details');
@@ -158,7 +162,7 @@ export function openPrimaryMembers(db, openEditor, closeEditor, canManageAdmin, 
     const empty = element('p','No members match this filter.');
     empty.hidden = true;
     review.append(tools,progress,skipped,records,empty);
-    form.append(label,element('p','Choose an Excel (.xlsx) or CSV file. Excel imports the first worksheet. Keep member numbers as text and check names that were split into two fields.'),template,review);
+    form.append(label,element('p','Choose an Excel (.xlsx) or CSV file. Excel imports the first worksheet. Keep member numbers as text and check names that were split into two fields. Membership type is optional in the file.'),template,review);
     const find = tools.querySelector('[data-find-member]');
     const onlyMissing = tools.querySelector('[data-missing-level]');
     const numberCounts = new Map();
@@ -168,6 +172,7 @@ export function openPrimaryMembers(db, openEditor, closeEditor, canManageAdmin, 
     function updateReview() {
       const query = find.value.toLowerCase().trim();
       let ready = 0;
+      let blank = 0;
       let visible = 0;
       numberCounts.clear();
       emailCounts.clear();
@@ -179,6 +184,7 @@ export function openPrimaryMembers(db, openEditor, closeEditor, canManageAdmin, 
       }
       for (const {member,access,details,summary} of selections) {
         const level = access().level;
+        if (!level) blank++;
         const duplicate = numberCounts.get(member.number.toLowerCase()) > 1 || emailCounts.get(member.email.toLowerCase()) > 1;
         const alreadyExists = existing.has(member.number.toLowerCase());
         const valid = validRosterMember(member) && !duplicate && !alreadyExists;
@@ -193,8 +199,16 @@ export function openPrimaryMembers(db, openEditor, closeEditor, canManageAdmin, 
       progress.textContent = ready + ' of ' + selections.length + ' new members ready to import.';
       empty.hidden = visible > 0 || selections.length === 0;
       save.disabled = !selections.length;
+      fillFull.disabled = blank === 0;
     }
 
+    fillFull.onclick = () => {
+      if (save.disabled) return;
+      for (const { access,details } of selections) {
+        if (!access().level) details.querySelector('input[name="member-level"][value="full"]').checked = true;
+      }
+      updateReview();
+    };
     find.oninput = onlyMissing.onchange = updateReview;
     records.addEventListener('change', updateReview);
 
