@@ -11,6 +11,8 @@ const labels = {
   restore: 'Restore'
 };
 
+const directoryCollator = new Intl.Collator('en', {sensitivity:'base', numeric:true});
+
 const setupLabels = {
   password_set: 'Password set',
   existing_login: 'Existing login',
@@ -38,19 +40,33 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
   const setupStatuses = new Map();
   let removedView = false;
   let busy = false;
+  const compare = directoryCollator.compare;
+  const entries = memberships.map(m => {
+    const primaryMembers = (m.primary_members ?? []).filter(person => person.first_name || person.last_name);
+    primaryMembers.sort((a,b) =>
+      compare(a.last_name ?? '',b.last_name ?? '') || compare(a.first_name ?? '',b.first_name ?? '')
+    );
+    const [primary] = primaryMembers;
+    const name = primaryMembers.map(person =>
+      [person.first_name,person.last_name].filter(Boolean).join(' ').trim()
+    ).join(' / ') || m.household_name || 'Household';
+    return {
+      m,
+      name,
+      lastName: primary?.last_name?.trim() || m.household_name?.trim() || name,
+      firstName: primary?.first_name?.trim() || ''
+    };
+  }).sort((a,b) =>
+    compare(a.lastName,b.lastName) || compare(a.firstName,b.firstName)
+    || compare(a.m.membership_number,b.m.membership_number)
+  );
 
   function render() {
     list.replaceChildren();
     const query = search.value.trim().toLowerCase();
-    const visible = memberships.filter(m => Boolean(m.removed_at) === removedView)
-      .map(m => {
-        const primaryNames = (m.primary_members ?? []).map(person =>
-          [person.first_name, person.last_name].filter(Boolean).join(' ').trim()
-        ).filter(Boolean);
-        return {m, name: primaryNames.join(' / ') || m.household_name || 'Household'};
-      }).filter(({m,name}) =>
-        [name,m.membership_number,m.household_name].join(' ').toLowerCase().includes(query)
-      );
+    const visible = entries.filter(({m,name}) => Boolean(m.removed_at) === removedView
+      && [name,m.membership_number,m.household_name].join(' ').toLowerCase().includes(query)
+    );
     for (const {m,name:displayName} of visible) {
       const card = document.createElement('div');
       card.className = 'membership-lifecycle-card';
