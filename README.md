@@ -258,3 +258,16 @@ each new member. If the roster has no membership type, set the exceptions first
 and use **Set blank membership types to Full** to finish the rest. Super Admins can set department permissions in the same
 review. Import commits up to 500 records in one transaction. Member setup
 invitations are sent separately from the setup email page.
+
+### Changing membership status
+
+In the Membership directory, use a card's pause or play icon to deactivate or
+reactivate a membership. The trash icon removes a single membership. Select
+several cards and choose **Remove selected** to remove them together. These
+actions apply to the membership number and its household.
+
+Use **Show removed** to find removed records. Restoring makes the record
+visible as inactive. Reactivate separately to resume access. Removal retains
+the record and its history. The directory prevents an administrator from
+deactivating or removing their own household and restricts office or Super Admin
+households to another Super Admin.
