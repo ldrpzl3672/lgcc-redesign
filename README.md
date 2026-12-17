@@ -280,3 +280,7 @@ the latest status each time it opens.
 On Membership details, edits to the household name, type, and active status
 save when changed. The roster sits below Active membership. Expand **New
 household member** to add a person and select **Save household member**.
+
+Numeric member numbers shorter than four digits are padded with leading zeros
+when entered or imported as primary members. Issued usernames stay the same
+when membership numbers are standardized or setup invitations are reissued.

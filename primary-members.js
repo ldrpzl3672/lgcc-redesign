@@ -22,6 +22,10 @@ const headings = {
 const maxImportRows = 500;
 let excelLibrary;
 
+function formatMemberNumber(number) {
+  return /^[0-9]{1,3}$/.test(number) ? number.padStart(4,'0') : number;
+}
+
 function getExcelLibrary() {
   excelLibrary ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -81,7 +85,7 @@ export function parsePrimaryMemberRows(rows) {
     const get = key => String(cells[indexes[key]] ?? '').trim();
     const [given, family] = splitName(get('full_name'));
     members.push({
-      number: get('membership_number'),
+      number: formatMemberNumber(get('membership_number')),
       first_name: get('first_name') || given,
       last_name: get('last_name') || family,
       email: get('email'),
@@ -252,7 +256,11 @@ export function openPrimaryMembers(db, openEditor, closeEditor, canManageAdmin, 
             input.value = member[key];
             input.maxLength = limit;
             if (key === 'email' || key === 'phone') input.inputMode = key === 'email' ? 'email' : 'tel';
-            input.onchange = () => { member[key] = input.value.trim(); };
+            input.onchange = () => {
+              const value = input.value.trim();
+              member[key] = key === 'number' ? formatMemberNumber(value) : value;
+              if (key === 'number') input.value = member[key];
+            };
             label.append(input);
             fields.append(label);
           }
