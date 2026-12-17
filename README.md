@@ -271,3 +271,8 @@ visible as inactive. Reactivate separately to resume access. Removal retains
 the record and its history. The directory prevents an administrator from
 deactivating or removing their own household and restricts office or Super Admin
 households to another Super Admin.
+
+The membership cards show setup status for office staff. **Password set**
+means the primary login completed the one-time link flow. **Existing login**
+means a login was already linked through a different flow. The directory loads
+the latest status each time it opens.

@@ -11,6 +11,16 @@ const labels = {
   restore: 'Restore'
 };
 
+const setupLabels = {
+  password_set: 'Password set',
+  existing_login: 'Existing login',
+  email_sent: 'Setup email sent',
+  link_ready: 'Setup link ready',
+  link_expired: 'Setup link expired',
+  not_sent: 'Setup email not sent',
+  unavailable: 'Setup status unavailable'
+};
+
 export function setupMembershipDirectory(db, panel, memberships, canManage, openMembership) {
   const search = panel.querySelector('[data-search]');
   const list = panel.querySelector('[data-list]');
@@ -25,6 +35,7 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
   status.setAttribute('role','status');
   actions.after(status);
   const selected = new Set();
+  const setupStatuses = new Map();
   let removedView = false;
   let busy = false;
 
@@ -52,7 +63,16 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
       }
       const name = document.createElement(removedView ? 'span' : 'button');
       name.className = 'member-tile membership-lifecycle-name';
-      name.textContent = identity + ' · ' + (removedView ? 'Removed' : m.active ? 'Active' : 'Inactive');
+      const description = document.createElement('span');
+      description.textContent = identity + ' · ' + (removedView ? 'Removed' : m.active ? 'Active' : 'Inactive');
+      name.append(description);
+      if (canManage) {
+        const badge = document.createElement('span');
+        badge.className = 'membership-setup-badge';
+        badge.dataset.setupMembership = m.id;
+        setSetupBadge(badge);
+        name.append(badge);
+      }
       if (!removedView) {
         name.type = 'button';
         name.disabled = busy;
@@ -81,6 +101,28 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
       list.append(empty);
     }
     updateSelection();
+  }
+
+  function setSetupBadge(badge) {
+    const state = setupStatuses.get(badge.dataset.setupMembership);
+    badge.dataset.setupState = state ?? '';
+    badge.textContent = setupLabels[state] ?? 'Checking setup…';
+  }
+
+  async function loadSetupStatuses() {
+    const ids = memberships.map(member => member.id);
+    for (let i = 0; i < ids.length; i += 500) {
+      const batch = ids.slice(i, i + 500);
+      try {
+        const {data, error} = await db.rpc('membership_directory_setup_status', {p_ids: batch});
+        if (error) throw error;
+        const states = new Map((data ?? []).map(row => [row.membership_id, row.setup_status]));
+        for (const id of batch) setupStatuses.set(id, states.get(id) ?? 'unavailable');
+      } catch {
+        for (const id of batch) setupStatuses.set(id, 'unavailable');
+      }
+      for (const badge of list.querySelectorAll('[data-setup-membership]')) setSetupBadge(badge);
+    }
   }
 
   function updateSelection() {
@@ -141,4 +183,5 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
   };
   bulk.onclick = () => confirmRemoval([...selected]);
   render();
+  if (canManage) void loadSetupStatuses();
 }
