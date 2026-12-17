@@ -105,13 +105,16 @@ Deno.serve(async req => {
       }
       // A retry can recover an Auth user from a previous attempt only when its
       // server-assigned membership marker matches this invitation.
-      const credentials = { password: body.password, email_confirm: true };
+      const credentials = {
+        password: body.password,
+        email_confirm: true,
+        app_metadata: { lgcc_membership_setup: invite.membership_id }
+      };
       const result = invite.existing_user
         ? await admin.auth.admin.updateUserById(invite.existing_user, credentials)
         : await admin.auth.admin.createUser({
             ...credentials,
             email: invite.email,
-            app_metadata: { lgcc_membership_setup: invite.membership_id },
           });
       if (result.error || !result.data.user) {
         if (result.error?.code === "weak_password") {

@@ -104,7 +104,7 @@ async function existingMemberNumbers(db) {
   const numbers = new Set();
   const pageSize = 500;
   for (let start = 0; ; start += pageSize) {
-    const { data, error } = await db.from('memberships').select('membership_number')
+    const { data, error } = await db.from('memberships').select('membership_number').is('removed_at',null)
       .order('id').range(start, start + pageSize - 1);
     if (error) throw error;
     for (const row of data) numbers.add(row.membership_number.toLowerCase());

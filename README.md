@@ -261,16 +261,15 @@ invitations are sent separately from the setup email page.
 
 ### Changing membership status
 
-In the Membership directory, use a card's pause or play icon to deactivate or
-reactivate a membership. The trash icon removes a single membership. Select
-several cards and choose **Remove selected** to remove them together. These
-actions apply to the membership number and its household.
+In the Membership directory, use pause or play to deactivate or reactivate a
+membership. Pause keeps the membership number. The trash icon deletes a single
+membership. Use the card checkboxes and **Delete selected** for several.
+Deleting releases the number, disables household access, and cancels old setup
+links. Historical records remain available to features that reference them.
 
-Use **Show removed** to find removed records. Restoring makes the record
-visible as inactive. Reactivate separately to resume access. Removal retains
-the record and its history. The directory prevents an administrator from
-deactivating or removing their own household and restricts office or Super Admin
-households to another Super Admin.
+A new membership can reuse the deleted number. The same email can complete
+setup again through a new verified link. Department and admin permissions for
+the new record must be assigned separately.
 
 The membership cards show setup status for office staff. **Password set**
 means the primary login completed the one-time link flow. **Existing login**
