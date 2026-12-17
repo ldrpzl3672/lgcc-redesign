@@ -243,3 +243,17 @@ when the quota is reached. Run the pending list after the reset to continue.
 Accepted invitations are skipped. Start with one selected member before using
 the bulk action. If Apps Script cannot confirm an attempt, check the sending
 mailbox before reissuing the invitation.
+
+### Importing the primary member roster
+
+In Membership Administration, choose **Import primary members**, then upload
+the club's Excel (.xlsx) or CSV roster. Excel reads the first worksheet. Use
+column headers for Member Name (or First Name and Last Name), Member Number,
+Email, and optionally Phone and Membership Type. Use text for member numbers
+with leading zeros. The import reads the file in the browser.
+
+Existing member numbers are listed as skipped and keep their current access.
+Review the editable contact fields and choose Full, Social, or Dining for
+each new member. Super Admins can set department permissions in the same
+review. Import commits up to 500 records in one transaction. Member setup
+invitations are sent separately from the setup email page.
