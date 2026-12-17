@@ -14,9 +14,14 @@ export function openMembershipHousehold(db, membership, {openEditor, closeEditor
       <p data-household-status role="status"></p>
     </fieldset>
     <div class="household-members">
-      <h4>Household members</h4>
-      <div class="membership-results" data-roster></div>
-      <p data-roster-status role="status"></p>
+      <div class="lgcc-card household-roster-card" role="region" aria-labelledby="household-roster-title">
+        <h4 class="icon-heading" id="household-roster-title">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3M17 3a4 4 0 0 1 0 8m1 3a5 5 0 0 1 4 5v2"/></svg>
+          Household members
+        </h4>
+        <div class="membership-results" data-roster></div>
+        <p data-roster-status role="status">Loading household members…</p>
+      </div>
       <details class="board-post household-new-member" hidden>
         <summary>New household member</summary>
         <form>
