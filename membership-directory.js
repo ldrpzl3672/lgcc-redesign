@@ -42,12 +42,19 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
   function render() {
     list.replaceChildren();
     const query = search.value.trim().toLowerCase();
-    const visible = memberships.filter(m => Boolean(m.removed_at) === removedView
-      && (m.membership_number + ' ' + (m.household_name || '')).toLowerCase().includes(query));
-    for (const m of visible) {
+    const visible = memberships.filter(m => Boolean(m.removed_at) === removedView)
+      .map(m => {
+        const primaryNames = (m.primary_members ?? []).map(person =>
+          [person.first_name, person.last_name].filter(Boolean).join(' ').trim()
+        ).filter(Boolean);
+        return {m, name: primaryNames.join(' / ') || m.household_name || 'Household'};
+      }).filter(({m,name}) =>
+        [name,m.membership_number,m.household_name].join(' ').toLowerCase().includes(query)
+      );
+    for (const {m,name:displayName} of visible) {
       const card = document.createElement('div');
       card.className = 'membership-lifecycle-card';
-      const identity = '#' + m.membership_number + ' · ' + (m.household_name || 'Household');
+      const identity = displayName + ' · #' + m.membership_number;
       if (canManage && !removedView) {
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
@@ -63,9 +70,13 @@ export function setupMembershipDirectory(db, panel, memberships, canManage, open
       }
       const name = document.createElement(removedView ? 'span' : 'button');
       name.className = 'member-tile membership-lifecycle-name';
+      const title = document.createElement('strong');
+      title.className = 'membership-card-name';
+      title.textContent = displayName;
       const description = document.createElement('span');
-      description.textContent = identity + ' · ' + (removedView ? 'Removed' : m.active ? 'Active' : 'Inactive');
-      name.append(description);
+      description.className = 'membership-card-meta';
+      description.textContent = '#' + m.membership_number + ' · ' + (removedView ? 'Removed' : m.active ? 'Active' : 'Inactive');
+      name.append(title,description);
       if (canManage) {
         const badge = document.createElement('span');
         badge.className = 'membership-setup-badge';
