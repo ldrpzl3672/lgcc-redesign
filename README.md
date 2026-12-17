@@ -276,3 +276,7 @@ The membership cards show setup status for office staff. **Password set**
 means the primary login completed the one-time link flow. **Existing login**
 means a login was already linked through a different flow. The directory loads
 the latest status each time it opens.
+
+On Membership details, edits to the household name, type, and active status
+save when changed. The roster sits below Active membership. Expand **New
+household member** to add a person and select **Save household member**.
