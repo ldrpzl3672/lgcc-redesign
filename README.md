@@ -283,3 +283,8 @@ household member** to add a person and select **Save household member**.
 Numeric member numbers shorter than four digits are padded with leading zeros
 when entered or imported as primary members. Issued usernames stay the same
 when membership numbers are standardized or setup invitations are reissued.
+
+The **Household Members** card under My Account shows the current household.
+The primary member on an active membership can add a spouse, dependent, or
+other family member. These records have no separate sign-in or permissions.
+Additions appear under **Member Profile Changes** for the club office.

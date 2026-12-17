@@ -107,6 +107,98 @@ export async function openMemberProfile(db, openPage, back) {
   }
 }
 
+
+const familyRelationships = {
+  primary: 'Primary member',
+  spouse: 'Spouse',
+  dependent: 'Dependent',
+  other: 'Other family member'
+};
+
+export async function openMemberHousehold(db, openPage, back) {
+  const page = element('section');
+  page.className = 'member-account member-household-page';
+  const heading = element('div');
+  heading.className = 'lgcc-card-header';
+  const backButton = button('← My Account', () => back(page));
+  heading.append(backButton, element('h2', 'Household Members'));
+  const status = element('p', 'Loading household…');
+  status.setAttribute('role','status');
+  const body = element('div');
+  page.append(heading,status,body);
+  openPage(page);
+
+  const {data, error} = await db.rpc('get_member_profile');
+  if (error || !data) {
+    status.textContent = error ? 'Could not load your household.' : 'An active linked membership is required.';
+    return;
+  }
+  showRoster(data);
+
+  function showRoster(profile, message = '') {
+    status.textContent = message;
+    const card = element('div');
+    card.className = 'lgcc-card household-member-list';
+    card.append(element('h3','Family on this account'));
+    if (profile.family.length) {
+      const list = element('ul');
+      for (const person of profile.family) {
+        list.append(element('li',person.name + ' · ' + (familyRelationships[person.relationship] ?? 'Family member')));
+      }
+      card.append(list);
+    } else {
+      card.append(element('p','No other family members are listed.'));
+    }
+    if (profile.can_manage_family) card.append(button('Add family member', () => showForm(profile), 'lgcc-card lgcc-card--dark'));
+    body.replaceChildren(card);
+  }
+
+  function showForm(profile) {
+    status.textContent = '';
+    const form = element('form');
+    form.className = 'lgcc-card household-member-list';
+    form.innerHTML = `<h3>Add family member</h3>
+      <label>First name<input name="first" maxlength="80" required></label>
+      <label>Last name<input name="last" maxlength="80" required></label>
+      <label>Relationship<select name="relationship" required>
+        <option value="">Choose a relationship</option>
+        <option value="spouse">Spouse</option>
+        <option value="dependent">Dependent</option>
+        <option value="other">Other family member</option>
+      </select></label>
+      <p role="status"></p>
+      <div class="household-member-actions"><button type="submit">Save family member</button></div>`;
+    const save = form.querySelector('[type="submit"]');
+    const cancel = button('Cancel', () => showRoster(profile));
+    form.querySelector('.household-member-actions').append(cancel);
+    const result = form.querySelector('[role="status"]');
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      const values = new FormData(form);
+      save.disabled = cancel.disabled = backButton.disabled = true;
+      result.textContent = 'Saving…';
+      try {
+        const {data: updated, error} = await db.rpc('add_my_household_member', {
+          p_first: values.get('first'),
+          p_last: values.get('last'),
+          p_relationship: values.get('relationship')
+        });
+        if (error || !updated) {
+          result.textContent = error?.message || 'Could not add the family member. Please try again.';
+          return;
+        }
+        showRoster(updated,'Family member added. The club office was notified.');
+      } catch {
+        result.textContent = 'Could not add the family member. Please try again.';
+      } finally {
+        save.disabled = cancel.disabled = backButton.disabled = false;
+      }
+    };
+    body.replaceChildren(form);
+  }
+}
+
 export async function openProfileNotices(db, openEditor, closeEditor) {
   const page = element('section');
   const list = element('div');
@@ -126,8 +218,12 @@ export async function openProfileNotices(db, openEditor, closeEditor) {
     card.className = 'member-tile';
     card.append(element('h4', notice.name + (notice.number ? ' · #' + notice.number : '')),
       element('p', new Date(notice.created_at).toLocaleString('en-US', { timeZone: 'America/Chicago' })),
-      fieldList(fields.filter(([name]) => Object.hasOwn(notice.changes, name))
-        .map(([name, label]) => [label, notice.changes[name] || 'Removed'])));
+      fieldList([
+        ...fields.filter(([name]) => Object.hasOwn(notice.changes, name))
+          .map(([name, label]) => [label, notice.changes[name] || 'Removed']),
+        ...(notice.changes.family_added ? [['Family member added', notice.changes.family_added],
+          ['Relationship', familyRelationships[notice.changes.family_relationship] ?? 'Family member']] : [])
+      ]));
     list.append(card);
   }
 }
