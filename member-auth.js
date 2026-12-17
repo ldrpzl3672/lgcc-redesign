@@ -1,3 +1,34 @@
+let passwordInputSequence = 0;
+
+export function addPasswordVisibility(form) {
+  for (const input of form.querySelectorAll('input[type="password"]')) {
+    const label = input.closest('label');
+    const caption = label.textContent.trim().toLowerCase();
+    const field = document.createElement('div');
+    field.className = 'member-password-field';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'member-password-visibility';
+    input.id ||= 'member-password-' + (++passwordInputSequence);
+    input.spellcheck = false;
+    input.setAttribute('autocapitalize', 'off');
+    button.setAttribute('aria-controls', input.id);
+    label.before(field);
+    field.append(label, button);
+
+    const update = visible => {
+      input.type = visible ? 'text' : 'password';
+      const action = (visible ? 'Hide ' : 'Show ') + caption;
+      button.setAttribute('aria-label', action);
+      button.title = action;
+      button.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>${visible ? '<path d="m4 3 16 18"/>' : ''}</svg>`;
+    };
+    button.onclick = () => update(input.type === 'password');
+    form.addEventListener('reset', () => update(false));
+    update(false);
+  }
+}
+
 const demoNames = new Set(['admin', 'pro', 'sammyb', 'board', 'pool', 'lga']);
 
 export async function memberSignIn(db, account, password) {
@@ -28,8 +59,9 @@ export function openPasswordSetup(db, token, openPage, onReady) {
       <button type="submit">Set password</button>
     </form>`;
   const form = page.querySelector('form');
-  const status = page.querySelector('[role="status"]');
-  const button = form.querySelector('button');
+  addPasswordVisibility(form);
+  const status = form.querySelector('[role="status"]');
+  const button = form.querySelector('[type="submit"]');
   form.onsubmit = async event => {
     event.preventDefault();
     if (form.elements.password.value !== form.elements.confirmation.value) {
@@ -103,8 +135,9 @@ export function openChangePassword(db, openPage, onBack) {
       <button type="button" data-password-done>Back to My Account</button>
     </div>`;
   const form = page.querySelector('form');
+  addPasswordVisibility(form);
   const status = form.querySelector('[role="status"]');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('[type="submit"]');
   const back = page.querySelector('[data-password-back]');
   const done = page.querySelector('[data-password-done]');
   back.onclick = done.onclick = () => onBack(page);
