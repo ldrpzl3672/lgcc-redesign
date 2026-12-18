@@ -1,5 +1,5 @@
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
-import { createMemberScorecards } from './member-scorecard.js?v=paper-sign-in';
+import { createMemberScorecards } from './member-scorecard.js?v=delete-scorecard';
 import { clubDate } from './golf-operations.js';
 
 export function connectMemberGolf(db, openPage, closePage) {
