@@ -129,7 +129,6 @@ export function createMemberScorecards(db, openPage, closePage) {
     const own = playerCard({id:person.id,name:ownName},ownName + ' (you)');
     const guestCard = make('details');
     guestCard.className = 'lg-roster-letter';
-    const guestSummary = make('summary','Add Guest');
     const guestBody = make('div');
     const guests = make('form');
     guests.className = 'lg-player-names';
@@ -140,18 +139,19 @@ export function createMemberScorecards(db, openPage, closePage) {
     guestName.autocomplete = 'off';
     nameLabel.append(guestName);
     const addGuest = action('Add guest to scorecard', () => guests.requestSubmit());
-    const guestList = make('div');
-    guests.append(make('p','Guests register and pay at the Pro Shop.'),nameLabel,addGuest,guestList);
+    const selectedCards = make('div');
+    selectedCards.className = 'lg-player-names lg-selected-players';
+    guests.append(make('p','Guests register and pay at the Pro Shop.'),nameLabel,addGuest);
     guests.onsubmit = event => {
       event.preventDefault();
       saveGuest();
     };
     guestBody.append(guests);
-    guestCard.append(guestSummary,guestBody);
+    guestCard.append(make('summary','Add Guest'),guestBody);
     const memberCard = make('details');
     memberCard.className = 'lg-roster-letter';
     memberCard.append(make('summary','Add Member'),groups);
-    roster.append(make('h3','Players'),own,guestCard,memberCard,selection);
+    roster.append(make('h3','Players'),own,selectedCards,guestCard,memberCard,selection);
     content.append(roster);
 
     function saveGuest() {
@@ -166,6 +166,7 @@ export function createMemberScorecards(db, openPage, closePage) {
       }
       selected.set(Symbol(name), name);
       guestName.value = '';
+      guestCard.open = false;
       status.textContent = '';
       updateSelection();
       return true;
@@ -173,7 +174,7 @@ export function createMemberScorecards(db, openPage, closePage) {
 
     let id;
     const start = action('Start scorecard', async () => {
-      if (start.disabled || (guestName.value.trim() && !saveGuest()) || !selected.size) return;
+      if (start.disabled || (selected.size < 5 && guestName.value.trim() && !saveGuest()) || !selected.size) return;
       start.disabled = goBack.disabled = historyButton.disabled = true;
       updateSelection();
       for (const {check} of cards) check.disabled = true;
@@ -215,31 +216,32 @@ export function createMemberScorecards(db, openPage, closePage) {
       const locked = goBack.disabled;
       const full = selected.size >= 5;
       start.disabled = locked || (!selected.size && !guestName.value.trim());
-      guestName.disabled = locked;
+      guestName.disabled = locked || full;
       addGuest.disabled = locked || full;
       for (const {check,id} of cards) {
         check.checked = selected.has(id);
         check.disabled = locked || (full && !check.checked);
       }
-      guestList.replaceChildren();
-      let guestCount = 0;
+      selectedCards.replaceChildren();
       for (const [id,name] of selected) {
-        if (typeof id !== 'symbol') continue;
-        guestCount++;
+        if (id === person.id) continue;
+        const type = typeof id === 'symbol' ? 'Guest' : 'Member';
         const row = make('div');
-        row.className = 'lg-selection-card';
+        row.className = 'lg-selected-player';
+        const label = make('div');
+        label.append(make('strong',name),make('small',type));
         const remove = action('Remove', () => {
           selected.delete(id);
+          status.textContent = '';
           updateSelection();
         });
         remove.disabled = locked;
-        remove.setAttribute('aria-label','Remove guest ' + name);
-        row.append(make('span',name + ' · Guest'),remove);
-        guestList.append(row);
+        remove.setAttribute('aria-label','Remove ' + name);
+        row.append(label,remove);
+        selectedCards.append(row);
       }
-      guestSummary.textContent = guestCount ? 'Add Guest (' + guestCount + ')' : 'Add Guest';
-      const names = [...selected.values()].join(', ');
-      selection.textContent = selected.size + ' of 5 selected' + (names ? ' · ' + names : '');
+      selection.textContent = selected.size + ' of 5 selected' +
+        (full ? ' · Remove a player to add someone else.' : '');
     }
 
     groups.textContent = 'Loading players…';
