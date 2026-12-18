@@ -52,7 +52,7 @@ export async function openMemberProfile(db, openPage, back) {
     const address = [contact.address1, contact.address2, [contact.city, contact.region, contact.postal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     const family = element('ul');
     for (const person of profile.family) {
-      family.append(element('li', person.name + (person.relationship ? ' · ' + person.relationship : '')));
+      family.append(element('li', person.name + (person.relationship ? ' · ' + person.relationship : '') + (person.pending_approval ? ' · Pending approval' : '')));
     }
     body.replaceChildren(
       fieldList([['Name', profile.name], ['Membership number', profile.number],
@@ -143,7 +143,8 @@ export async function openMemberHousehold(db, openPage, back) {
     if (profile.family.length) {
       const list = element('ul');
       for (const person of profile.family) {
-        list.append(element('li',person.name + ' · ' + (familyRelationships[person.relationship] ?? 'Family member')));
+        list.append(element('li',person.name + ' · ' + (familyRelationships[person.relationship] ?? 'Family member') +
+          (person.pending_approval ? ' · Pending approval' : '')));
       }
       card.append(list);
     } else {
@@ -167,7 +168,7 @@ export async function openMemberHousehold(db, openPage, back) {
         <option value="other">Other family member</option>
       </select></label>
       <p role="status"></p>
-      <div class="household-member-actions"><button type="submit">Save family member</button></div>`;
+      <div class="household-member-actions"><button type="submit">Submit for approval</button></div>`;
     const save = form.querySelector('[type="submit"]');
     const cancel = button('Cancel', () => showRoster(profile));
     form.querySelector('.household-member-actions').append(cancel);
@@ -188,7 +189,7 @@ export async function openMemberHousehold(db, openPage, back) {
           result.textContent = error?.message || 'Could not add the family member. Please try again.';
           return;
         }
-        showRoster(updated,'Family member added. The club office was notified.');
+        showRoster(updated,'Family member request submitted for approval.');
       } catch {
         result.textContent = 'Could not add the family member. Please try again.';
       } finally {
@@ -224,6 +225,56 @@ export async function openProfileNotices(db, openEditor, closeEditor) {
         ...(notice.changes.family_added ? [['Family member added', notice.changes.family_added],
           ['Relationship', familyRelationships[notice.changes.family_relationship] ?? 'Family member']] : [])
       ]));
+    list.append(card);
+  }
+}
+
+export async function showFamilyMemberRequests(db, container) {
+  const panel = element('section');
+  const heading = element('h3', 'Family member requests');
+  const status = element('p', 'Loading family member requests…');
+  status.setAttribute('role', 'status');
+  const list = element('div');
+  list.className = 'membership-results';
+  panel.append(heading, status, list);
+  container.append(panel);
+
+  const { data, error } = await db.rpc('list_family_member_requests');
+  if (error) {
+    status.textContent = 'Could not load family member requests. Refresh to try again.';
+    return;
+  }
+  const emptyMessage = 'No pending family member requests.';
+  status.textContent = data.length ? '' : emptyMessage;
+  for (const request of data) {
+    const card = element('article');
+    card.className = 'member-tile';
+    const title = element('strong', request.family_name + ' · ' +
+      (familyRelationships[request.relationship] ?? 'Family member'));
+    const household = element('p', 'Requested by ' + request.requested_by +
+      ' · Membership #' + request.membership_number);
+    const feedback = element('p');
+    feedback.setAttribute('role', 'status');
+    feedback.hidden = true;
+    const approve = button('Approve', async () => {
+      approve.disabled = true;
+      feedback.hidden = false;
+      feedback.textContent = 'Approving…';
+      const { error } = await db.rpc('approve_family_member_request', { p_person: request.person_id });
+      if (error) {
+        feedback.textContent = error.message || 'Could not approve the request. Try again.';
+        approve.disabled = false;
+        return;
+      }
+      const nextAction = card.nextElementSibling?.querySelector('button') ||
+        card.previousElementSibling?.querySelector('button');
+      card.remove();
+      status.textContent = request.family_name + ' approved.' +
+        (list.childElementCount ? '' : ' ' + emptyMessage);
+      if (nextAction) nextAction.focus();
+    });
+    approve.setAttribute('aria-label', 'Approve ' + request.family_name);
+    card.append(title, household, approve, feedback);
     list.append(card);
   }
 }
