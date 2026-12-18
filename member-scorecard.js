@@ -148,8 +148,10 @@ export function createMemberScorecards(db, openPage, closePage) {
     };
     guestBody.append(guests);
     guestCard.append(guestSummary,guestBody);
-    roster.append(make('h3','Players'),own,guestCard,selection,
-      make('p','Open a last-name initial to add players.'),groups);
+    const memberCard = make('details');
+    memberCard.className = 'lg-roster-letter';
+    memberCard.append(make('summary','Add Member'),groups);
+    roster.append(make('h3','Players'),own,guestCard,memberCard,selection);
     content.append(roster);
 
     function saveGuest() {
