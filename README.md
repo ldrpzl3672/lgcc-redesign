@@ -288,3 +288,24 @@ The **Household Members** card under My Account shows the current household.
 The primary member on an active membership can add a spouse, dependent, or
 other family member. These records have no separate sign-in or permissions.
 Additions appear under **Member Profile Changes** for the club office.
+
+### Pool staffing and status
+
+Open **Pool Admin** to create individual Pool Staff logins using email and
+password. Give each employee their sign-in details directly. Each employee sees
+a personal QR badge. Use **Assign a daily manager** to set the scanner for a
+date in Lebanon, Tennessee. The assigned manager lands on **Pool Staff Check-in**
+when signing in. Pool Admin can open that screen for backup coverage and review
+earlier attendance. Check-ins capture the server time and scanner and record
+one arrival per employee per Central Time date. Deactivating staff blocks their
+badge and pool tools and preserves attendance.
+
+Choose **Temporarily closed** in Pool Admin for weather, chemical treatment or
+maintenance. The member site shows the status right away on refresh. After
+saving, the status editor offers the same optional member notice flow as the
+Pro Shop, and **Send pool notice** is available to publish a follow-up.
+
+The `create-pool-staff` Edge Function is deployed for the preview origin with
+gateway JWT verification disabled because the handler verifies the signed-in user
+and checks their Pool Admin permission before provisioning an account. Badge
+images are generated and decoded in the browser.
