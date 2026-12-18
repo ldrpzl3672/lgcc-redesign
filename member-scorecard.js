@@ -19,7 +19,7 @@ function result({data,error}) {
   return data;
 }
 
-export function createMemberScorecards(db, openPage, closePage, openGuests) {
+export function createMemberScorecards(db, openPage, closePage) {
   function page(title, backLabel, back) {
     const panel = make('section');
     panel.className = 'member-account lg-scorecard';
@@ -128,12 +128,46 @@ export function createMemberScorecards(db, openPage, closePage, openGuests) {
     groups.className = 'lg-player-names';
     const own = playerCard({id:person.id,name:ownName},ownName + ' (you)');
     roster.append(make('h3','Players'),make('p','Open a last-name initial to add players.'),own,selection,groups);
+    const guests = make('form');
+    guests.className = 'lg-player-names';
+    const nameLabel = make('label','Guest name');
+    const guestName = make('input');
+    guestName.type = 'text';
+    guestName.maxLength = 80;
+    guestName.autocomplete = 'off';
+    nameLabel.append(guestName);
+    const addGuest = action('Add guest to scorecard', () => guests.requestSubmit());
+    const guestList = make('div');
+    guests.append(make('p','Guests register and pay at the Pro Shop.'),nameLabel,addGuest,guestList);
+    guests.onsubmit = event => {
+      event.preventDefault();
+      saveGuest();
+    };
+    roster.append(guests);
     content.append(roster);
+
+    function saveGuest() {
+      const name = guestName.value.trim();
+      if (!name) {
+        guestName.focus();
+        return false;
+      }
+      if (selected.size >= 5) {
+        status.textContent = 'Remove a player before adding another guest.';
+        return false;
+      }
+      selected.set(Symbol(name), name);
+      guestName.value = '';
+      status.textContent = '';
+      updateSelection();
+      return true;
+    }
 
     let id;
     const start = action('Start scorecard', async () => {
-      if (!selected.size || start.disabled) return;
-      start.disabled = goBack.disabled = historyButton.disabled = guestsButton.disabled = true;
+      if (start.disabled || (guestName.value.trim() && !saveGuest()) || !selected.size) return;
+      start.disabled = goBack.disabled = historyButton.disabled = true;
+      updateSelection();
       for (const {check} of cards) check.disabled = true;
       for (const radio of options.querySelectorAll('input')) radio.disabled = true;
       try {
@@ -142,15 +176,15 @@ export function createMemberScorecards(db, openPage, closePage, openGuests) {
         await startCard(person,golf,holes,[...selected.values()],id);
       } catch (error) {
         status.textContent = error.message || 'Could not start the scorecard.';
-        goBack.disabled = historyButton.disabled = guestsButton.disabled = false;
+        goBack.disabled = historyButton.disabled = false;
         for (const radio of options.querySelectorAll('input')) radio.disabled = false;
         updateSelection();
       }
     });
     start.classList.add('lg-primary');
     const historyButton = action('Scorecards & Golf History →', () => history(person,golf));
-    const guestsButton = action('Guest registration →', openGuests);
-    content.append(start,historyButton,guestsButton);
+    guestName.oninput = updateSelection;
+    content.append(start,historyButton);
     updateSelection();
 
     function playerCard(player,labelText) {
@@ -170,10 +204,28 @@ export function createMemberScorecards(db, openPage, closePage, openGuests) {
     }
 
     function updateSelection() {
-      start.disabled = !selected.size;
+      const locked = goBack.disabled;
+      const full = selected.size >= 5;
+      start.disabled = locked || (!selected.size && !guestName.value.trim());
+      guestName.disabled = locked;
+      addGuest.disabled = locked || full;
       for (const {check,id} of cards) {
         check.checked = selected.has(id);
-        check.disabled = selected.size >= 5 && !check.checked;
+        check.disabled = locked || (full && !check.checked);
+      }
+      guestList.replaceChildren();
+      for (const [id,name] of selected) {
+        if (typeof id !== 'symbol') continue;
+        const row = make('div');
+        row.className = 'lg-selection-card';
+        const remove = action('Remove', () => {
+          selected.delete(id);
+          updateSelection();
+        });
+        remove.disabled = locked;
+        remove.setAttribute('aria-label','Remove guest ' + name);
+        row.append(make('span',name + ' · Guest'),remove);
+        guestList.append(row);
       }
       const names = [...selected.values()].join(', ');
       selection.textContent = selected.size + ' of 5 selected' + (names ? ' · ' + names : '');
@@ -203,9 +255,7 @@ export function createMemberScorecards(db, openPage, closePage, openGuests) {
         groups.append(disclosure);
       }
       if (!letters.size) groups.textContent = 'No other players found.';
-      // Leave the selection locked if a solo scorecard is already being created.
-      if (goBack.disabled) for (const {check} of cards) check.disabled = true;
-      else updateSelection();
+      updateSelection();
     } catch {
       if (panel.isConnected) groups.textContent = 'Could not load other players. Reopen this page to try again.';
     }
