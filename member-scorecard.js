@@ -127,7 +127,10 @@ export function createMemberScorecards(db, openPage, closePage) {
     const groups = make('div');
     groups.className = 'lg-player-names';
     const own = playerCard({id:person.id,name:ownName},ownName + ' (you)');
-    roster.append(make('h3','Players'),make('p','Open a last-name initial to add players.'),own,selection,groups);
+    const guestCard = make('details');
+    guestCard.className = 'lg-roster-letter';
+    const guestSummary = make('summary','Add Guest');
+    const guestBody = make('div');
     const guests = make('form');
     guests.className = 'lg-player-names';
     const nameLabel = make('label','Guest name');
@@ -143,7 +146,10 @@ export function createMemberScorecards(db, openPage, closePage) {
       event.preventDefault();
       saveGuest();
     };
-    roster.append(guests);
+    guestBody.append(guests);
+    guestCard.append(guestSummary,guestBody);
+    roster.append(make('h3','Players'),own,guestCard,selection,
+      make('p','Open a last-name initial to add players.'),groups);
     content.append(roster);
 
     function saveGuest() {
@@ -214,8 +220,10 @@ export function createMemberScorecards(db, openPage, closePage) {
         check.disabled = locked || (full && !check.checked);
       }
       guestList.replaceChildren();
+      let guestCount = 0;
       for (const [id,name] of selected) {
         if (typeof id !== 'symbol') continue;
+        guestCount++;
         const row = make('div');
         row.className = 'lg-selection-card';
         const remove = action('Remove', () => {
@@ -227,6 +235,7 @@ export function createMemberScorecards(db, openPage, closePage) {
         row.append(make('span',name + ' · Guest'),remove);
         guestList.append(row);
       }
+      guestSummary.textContent = guestCount ? 'Add Guest (' + guestCount + ')' : 'Add Guest';
       const names = [...selected.values()].join(', ');
       selection.textContent = selected.size + ' of 5 selected' + (names ? ' · ' + names : '');
     }
