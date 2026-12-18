@@ -56,7 +56,34 @@ export function connectMemberGroups(db, openPage, closePage) {
       view.status.textContent = '';
       view.content.append(button('Create group', create, true));
       if (!entries.length) view.content.append(make('p','You haven’t joined any groups yet.'));
-      for (const group of entries) view.content.append(button(group.name + ' ›', () => chat(group), true));
+      for (const group of entries) {
+        const open = button(group.name + ' ›', () => chat(group), true);
+        if (!group.owner) {
+          view.content.append(open);
+          continue;
+        }
+        const card = make('div');
+        card.className = 'lg-owned-group-card';
+          const removeGroup = button('', async () => {
+            if (removeGroup.disabled || !confirm('Permanently delete “' + group.name + '” and its messages for everyone?')) return;
+            removeGroup.disabled = true;
+            view.status.textContent = 'Deleting group…';
+            try {
+              const {error} = await db.rpc('delete_member_message_group', {p_group:group.id});
+              if (error) throw error;
+              if (view.panel.isConnected) await groups();
+            } catch (error) {
+              view.status.textContent = error.message || 'Could not delete this group.';
+              removeGroup.disabled = false;
+            }
+          });
+
+        removeGroup.setAttribute('aria-label','Delete ' + group.name);
+        removeGroup.title = 'Delete group';
+        removeGroup.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>';
+        card.append(open,removeGroup);
+        view.content.append(card);
+      }
     } catch(error) {
       view.status.textContent = error.message;
     }
@@ -178,20 +205,7 @@ export function connectMemberGroups(db, openPage, closePage) {
         }));
         return;
       }
-      const removeGroup = button('Delete Group', async () => {
-        if (removeGroup.disabled || !confirm('Permanently delete “' + group.name + '” and its messages for everyone?')) return;
-        removeGroup.disabled = true;
-        view.status.textContent = 'Deleting group…';
-        try {
-          const {error} = await db.rpc('delete_member_message_group', {p_group:group.id});
-          if (error) throw error;
-          if (view.panel.isConnected) await groups();
-        } catch (error) {
-          view.status.textContent = error.message || 'Could not delete this group.';
-          removeGroup.disabled = false;
-        }
-      });
-      view.content.append(button('Add members', () => addMembers(group), true),removeGroup);
+      view.content.append(button('Add members', () => addMembers(group), true));
     } catch(error) {
       view.status.textContent = error.message;
     }
