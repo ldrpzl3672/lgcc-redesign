@@ -178,7 +178,20 @@ export function connectMemberGroups(db, openPage, closePage) {
         }));
         return;
       }
-      view.content.append(button('Add members', () => addMembers(group), true));
+      const removeGroup = button('Delete Group', async () => {
+        if (removeGroup.disabled || !confirm('Permanently delete “' + group.name + '” and its messages for everyone?')) return;
+        removeGroup.disabled = true;
+        view.status.textContent = 'Deleting group…';
+        try {
+          const {error} = await db.rpc('delete_member_message_group', {p_group:group.id});
+          if (error) throw error;
+          if (view.panel.isConnected) await groups();
+        } catch (error) {
+          view.status.textContent = error.message || 'Could not delete this group.';
+          removeGroup.disabled = false;
+        }
+      });
+      view.content.append(button('Add members', () => addMembers(group), true),removeGroup);
     } catch(error) {
       view.status.textContent = error.message;
     }
