@@ -1,15 +1,14 @@
-import { buildGroupSignIn, guestFeeReminder } from './golf-group-checkin.js?v=player-cards';
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
-import { createMemberScorecards } from './member-scorecard.js?v=resume-setup';
-import { clubDate, travelModes } from './golf-operations.js';
+import { createMemberScorecards } from './member-scorecard.js?v=paper-sign-in';
+import { clubDate } from './golf-operations.js';
 
 export function connectMemberGolf(db, openPage, closePage) {
-  const scorecards = createMemberScorecards(db, openPage, closePage);
+  const scorecards = createMemberScorecards(db, openPage, closePage, () => show('Guests'));
   for (const name of ['Golf', 'Guests']) {
     document.querySelector('[data-page="' + name + '"]').onclick = () => show(name);
   }
 
-  return {sharedScore: scorecards.sharedScore, resumeGolf: () => show('Golf',true)};
+  return {sharedScore: scorecards.sharedScore, resumeGolf: () => show('Golf')};
 
   function setGolfView(value) {
     const url = new URL(location.href);
@@ -19,9 +18,8 @@ export function connectMemberGolf(db, openPage, closePage) {
     history.replaceState(history.state, '', url);
   }
 
-  async function show(name, restore = false) {
-    const resumeSetup = restore && new URLSearchParams(location.search).get('golf') === 'score-setup';
-    setGolfView(name === 'Golf' ? (resumeSetup ? 'score-setup' : 'play') : null);
+  async function show(name) {
+    setGolfView(name === 'Golf' ? 'play' : null);
     const page = document.createElement('section');
     if (name === 'Golf') {
       page.className = 'member-account lg-scorecard golf-check-in-page';
@@ -30,7 +28,7 @@ export function connectMemberGolf(db, openPage, closePage) {
       page.className = 'member-account';
       page.innerHTML = '<button type="button" data-back>← Home</button><h2></h2><p role="status">Loading…</p><div data-content></div>';
     }
-    page.querySelector('h2').textContent = name === 'Guests' ? 'Guest registration' : 'Golf sign-in';
+    page.querySelector('h2').textContent = name === 'Guests' ? 'Guest registration' : 'Play / Keep Score';
     page.querySelector('[data-back]').onclick = () => {setGolfView(null);closePage(page);};
     const status = page.querySelector('[role=status]');
     const content = page.querySelector('[data-content]');
@@ -67,11 +65,13 @@ export function connectMemberGolf(db, openPage, closePage) {
         status.textContent = 'Dining Membership does not include member golf access.';
         return;
       }
-      if (tier === 'social') {
+      if (tier === 'social' && name === 'Guests') {
         status.textContent = 'Please arrange your Social Membership round through the Pro Shop.';
         return;
       }
-      if (name === 'Golf') await golf(resumeSetup);
+      if (name === 'Golf') {
+        scorecards.setup(person, () => setGolfView(null));
+      }
       else await guests();
     } catch (error) {
       status.textContent = error.message || 'Unable to load this page.';
@@ -96,119 +96,6 @@ export function connectMemberGolf(db, openPage, closePage) {
           button.disabled = false;
         }
       };
-    }
-
-    async function golf(restoreSetup = false) {
-      const today = clubDate();
-      const rows = result(await db.from('golf_checkins').select('id,cart_type,created_at,ended_at')
-        .eq('person_id', person.id).eq('played_on', today).order('created_at', { ascending: false }));
-      const current = rows.find(row => !row.ended_at);
-      content.replaceChildren();
-      if (current) {
-        status.textContent = '';
-        const form = document.createElement('form');
-        form.className = 'lg-score-surface golf-round-card';
-        form.innerHTML = '<h3>Currently playing</h3><p data-travel></p><button type="submit" class="lg-action lg-primary">Finish round / leave course</button>';
-        form.querySelector('[data-travel]').textContent = travelModes[current.cart_type];
-        const score = document.createElement('button');
-        score.type = 'button';
-        score.className = 'lg-action';
-        score.textContent = 'Set up scorecard';
-        score.onclick = () => openScoreSetup(score);
-        form.append(score);
-        content.append(form);
-        if (restoreSetup) {
-          await openScoreSetup(score);
-          if (!page.isConnected) return;
-        }
-        submit(form, async () => {
-          result(await db.from('golf_checkins').update({ ended_at: new Date().toISOString() })
-            .eq('id', current.id).is('ended_at', null));
-        }, () => golf());
-      } else {
-        if (restoreSetup) setGolfView('play');
-        const course = result(await db.from('facility_status').select('status,weather_delays').eq('facility','course').maybeSingle());
-        const open = ['open', 'holes_closed'].includes(course?.status) && !course.weather_delays?.length;
-        status.textContent = open ? '' : 'Golf sign-in is available when the course is open.';
-        if (open) {
-          content.append(buildGroupSignIn(db, {
-            host: {id: person.id, name: person.first_name + ' ' + person.last_name},
-            onGuestRegistration: () => show('Guests'),
-            onDone: async group => {
-              await golf();
-              promptScore(group);
-            },
-          }));
-        }
-      }
-      const finished = rows.filter(row => row.ended_at).length;
-      const historyButton = document.createElement('button');
-      historyButton.type = 'button';
-      historyButton.textContent = 'Scorecards & Golf History →';
-      historyButton.className = 'lg-action golf-round-link';
-      historyButton.onclick = () => scorecards.history(person, () => show('Golf'));
-      content.append(historyButton);
-      const guestsLink = document.createElement('button');
-      guestsLink.type = 'button';
-      guestsLink.className = 'lg-action golf-round-link';
-      guestsLink.textContent = 'Guest registration →';
-      guestsLink.onclick = () => show('Guests');
-      content.append(guestsLink);
-      if (finished) {
-        const history = document.createElement('p');
-        history.textContent = 'Rounds finished today: ' + finished;
-        content.append(history);
-      }
-    }
-
-    async function openScoreSetup(button) {
-      button.disabled = true;
-      try {
-        const group = result(await db.rpc('active_golf_scoring_group'));
-        if (!page.isConnected) return;
-        launchScoreSetup(group);
-      } catch(error) {
-        status.textContent = error.message || 'Could not restore the scorecard setup.';
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    function launchScoreSetup(group) {
-      setGolfView('score-setup');
-      scorecards.setup(person, () => show('Golf'), group, () => setGolfView('play'));
-    }
-
-    function promptScore(group) {
-      if (!page.isConnected) return;
-      const prompt = document.createElement('section');
-      prompt.className = 'lg-score-surface golf-round-card golf-score-prompt';
-      const heading = document.createElement('h3');
-      heading.textContent = 'Keep score?';
-      const start = document.createElement('button');
-      start.type = 'button';
-      start.className = 'lg-action lg-primary';
-      start.textContent = 'Start scorecard';
-      start.onclick = () => launchScoreSetup(group);
-      const skip = document.createElement('button');
-      skip.type = 'button';
-      skip.className = 'lg-action';
-      skip.textContent = 'Skip';
-      skip.onclick = () => prompt.remove();
-      prompt.append(heading);
-      if (group.hasGuests) {
-        const reminder = document.createElement('p');
-        reminder.className = 'golf-fee-note';
-        reminder.textContent = guestFeeReminder;
-        prompt.append(reminder);
-      }
-      const actions = document.createElement('div');
-      actions.className = 'golf-round-actions';
-      actions.append(start, skip);
-      prompt.append(actions);
-      content.prepend(prompt);
-      start.focus({preventScroll:true});
-      prompt.scrollIntoView({block:'nearest'});
     }
 
     async function guests() {
