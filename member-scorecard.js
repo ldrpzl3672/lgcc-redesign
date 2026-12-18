@@ -69,7 +69,25 @@ export function createMemberScorecards(db, openPage, closePage, openGuests) {
         chip.className = 'lg-history-chip';
         line.classList.add('lg-history-row');
         line.append(label,chip);
-        list.append(line);
+        const remove = action('Delete', async () => {
+          const message = row.parent_id
+            ? 'Permanently delete this extra-holes scorecard?'
+            : 'Permanently delete this scorecard and any extra holes? Shared links will stop working.';
+          if (!window.confirm(message)) return;
+          remove.disabled = line.disabled = true;
+          try {
+            result(await db.rpc('delete_owned_golf_scorecard', {p_card:row.id}));
+            await history(person,golf);
+          } catch (error) {
+            status.textContent = error.message || 'Could not delete the scorecard.';
+            remove.disabled = line.disabled = false;
+          }
+        });
+        remove.setAttribute('aria-label','Delete ' + (row.parent_id ? 'extra holes' : row.holes + '-hole scorecard') + ' from ' + date);
+        const entry = make('div');
+        entry.className = 'lg-history-entry';
+        entry.append(line,remove);
+        list.append(entry);
       }
       content.append(list);
     } catch (error) { status.textContent = error.message; }
