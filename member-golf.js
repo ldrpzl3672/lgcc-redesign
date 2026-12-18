@@ -1,9 +1,9 @@
 import { approvedGuestGroup, changeGuestGroup, createGuestRequest, memberGuestRequests } from './native/member-events-data.js';
-import { createMemberScorecards } from './member-scorecard.js?v=delete-scorecard';
+import { createMemberScorecards } from './member-scorecard.js?v=scorecard-guests';
 import { clubDate } from './golf-operations.js';
 
 export function connectMemberGolf(db, openPage, closePage) {
-  const scorecards = createMemberScorecards(db, openPage, closePage, () => show('Guests'));
+  const scorecards = createMemberScorecards(db, openPage, closePage);
   for (const name of ['Golf', 'Guests']) {
     document.querySelector('[data-page="' + name + '"]').onclick = () => show(name);
   }
