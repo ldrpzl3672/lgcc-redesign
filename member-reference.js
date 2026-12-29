@@ -25,7 +25,7 @@ export function connectMemberReference(db, openPage, closePage) {
     openPage(panel);
   }
 
-  async function read(slug, label) {
+  async function read(slug, label, target) {
     const panel = node('section');
     panel.className = 'member-account member-reference';
     const title = node('h2', label);
@@ -62,10 +62,12 @@ export function connectMemberReference(db, openPage, closePage) {
     const list = node('ul');
     contents.append(node('summary', 'Contents'), list);
     panel.append(contents);
+    let destination;
     for (const section of data.sections) {
       const card = node('section');
       card.className = 'lg-score-surface member-reference-section';
       const heading = node('h3', section.title);
+      if (section.title === target) destination = heading;
       heading.tabIndex = -1;
       card.append(heading);
       const item = node('li');
@@ -79,6 +81,10 @@ export function connectMemberReference(db, openPage, closePage) {
       for (const block of section.blocks) {
         if (typeof block === 'string') {
           card.append(node('p', block));
+          if (slug === 'handbook' && block.startsWith('Penalties for violations of these rules')) {
+            card.append(button('View bylaws — Membership, paragraphs (b)–(d)',
+              () => read('bylaws', 'Bylaws', 'MEMBERSHIP - MISCELLANEOUS'), true));
+          }
           continue;
         }
         if (!block.image || !/^[A-Za-z0-9+/=]+$/.test(block.image)) continue;
@@ -89,6 +95,12 @@ export function connectMemberReference(db, openPage, closePage) {
         card.append(image);
       }
       panel.append(card);
+    }
+    if (destination) {
+      panel.insertBefore(button('← Handbook rules',
+        () => read('handbook', 'Handbook', 'RULES & REGULATIONS')), title);
+      destination.focus({preventScroll:true});
+      destination.scrollIntoView({block:'start'});
     }
   }
 }
